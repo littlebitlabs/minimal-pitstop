@@ -270,6 +270,24 @@ printf "header = \"Authorization: Bearer %s\"\n" "$T" | curl -sS -m 15 -K - -H "
 The grammar: `fc` columns · filters as `column=eq.value` · `oy` order · `ps`+`pg` pagination (mandatory). Writes 403
 until an admin unlocks the table — read-only is the shipped posture.
 
+### Static tokens for agents and scripts (release 0.4.0+)
+
+Agent frameworks (Dify, Langflow, n8n, LangGraph, CrewAI) and plain scripts cannot run the sign-in dance above —
+they send one fixed header. Mint them a **workspace token** on the machine running the stack:
+
+```bash
+docker compose run --rm --no-deps resolver token mint --slug <your org slug> --roles viewer
+```
+
+The `mk_…` value prints **once** and is stored only as a hash. It rides the `LB-Access-Token` header (or
+`Authorization: Bearer mk_…` — same credential, second spelling), carries exactly the roles you minted it with
+(`viewer`, `editor`, `admin` — least privilege wins), and expires after 90 days unless you say otherwise
+(`--expires 30d`; `--expires never` must be typed). `… resolver token list --slug <s>` audits (metadata only,
+never values); `… resolver token revoke --slug <s> --id <n>` kills one immediately. Refusals are named in the
+response body — `token_never_issued`, `token_expired`, `token_revoked`, `rate_limited` — so a failing integration
+tells you which it is. Every downloadable API collection and environment now has an empty `mk_token` variable
+waiting for a minted value; nothing ever fills it for you.
+
 ## 7. lan mode: trusting the certificate on your devices
 
 The stack signs its own certificates in lan mode. On each device: **get** the root, **check** it, **trust** it.
@@ -296,7 +314,7 @@ downloadable file stays credential-free.
 ## 8. Operating it
 
 - **Healthy?** `docker compose ps` (one-shot services Exited (0), the rest Up/healthy) and the tour as the real check.
-- **Backup** (everything: three databases + secrets + certificates):
+- **Backup** (everything: four databases + secrets + certificates):
   `umask 077 && docker compose run --rm -T backup > pitstop-backup.tar` — the archive holds **every secret**; encrypt
   it before it leaves the machine. `docker compose run --rm -T backup keys` prints the two keys nothing can recreate —
   keep them offline.

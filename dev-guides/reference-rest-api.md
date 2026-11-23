@@ -46,6 +46,8 @@ jq -r '.values | map({(.key):.value}) | add | "user = " + ((.client_id+":"+.clie
 
 `<project_id>` is the `project_id` from `config.json` above. The answer carries `access_token`; the `jq | curl -K -` shape keeps the credentials out of your shell history and process list, which is how every secret should travel. The environment's `client_id`/`client_secret` are the editor; `client_id_viewer`/`client_secret_viewer` are the viewer.
 
+An integration that cannot run this flow — an agent framework's HTTP tool, a cron script — uses a **workspace token** instead: one static `LB-Access-Token` header, minted and revoked by the operator. [Give an agent framework a static credential](howto-workspace-tokens.md) is the how-to (release 0.4.0+).
+
 ## The first read
 
 With the token in a curl config file (again: never on the command line):

@@ -1,6 +1,6 @@
 # Reference: the stack
 
-One compose file runs everything. After an install, `docker compose ps` in your install folder lists eleven long-running services; the installer (`wizard`) is a twelfth until you press **Finish — close the installer**.
+One compose file runs everything. After an install, `docker compose ps` in your install folder lists twelve long-running services; the installer (`wizard`) is a thirteenth until you press **Finish — close the installer**. (Releases before 0.4.0 had eleven: `pg-resolver` is new, so a screenshot from an older guide shows one row fewer.)
 
 | Service | What it is |
 |---|---|
@@ -10,10 +10,11 @@ One compose file runs everything. After an install, `docker compose ps` in your 
 | `zitadel`, `zitadel-login` | the identity service: sign-in pages and the management console |
 | `app` | the sample workspace app, served at `/app/` |
 | `relay` | the licence relay — the only service that talks to the licence server, at `relay.license.littlebitlabs.com:443` |
-| `resolver` | internal plumbing; healthy means fine |
+| `resolver` | the gateway's verifier: it checks every sign-in token and every minted workspace token (`LB-Access-Token`), and rate-limits what fails; healthy means fine |
 | `pg-core` | Postgres for Core's own data: definitions, apps, sessions, the audit trail |
 | `pg-app` | Postgres for the sample dataset you chose |
 | `pg-zitadel` | Postgres for the identity service |
+| `pg-resolver` | Postgres for the resolver's own records: workspaces and the hashes of minted workspace tokens (release 0.4.0+) |
 
 Services with a health check report `(healthy)`; `app` and `zitadel` have none by design. Everything else reporting `running (healthy)` — `caddy`, `minimal`, `resolver` and `relay` in particular — is the quick health read; [the tour](howto-operate.md) is the real one.
 

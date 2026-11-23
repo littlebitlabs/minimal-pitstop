@@ -13,7 +13,7 @@ You are installing a 13-container stack: Minimal Core (a governed REST API over
 Postgres), Zitadel for identity, a licence relay, an API gateway and a sample app — from ONE
 docker-compose file. The stack grades itself; your job is to prepare, start, verify and report.
 The full human guide (troubleshooting table included) is published at:
-https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/docs/0.3.6/minimal-getting-started.md
+https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/docs/0.4.0/minimal-getting-started.md
 
 ## Inputs to collect before any command (stop and ask if one is missing)
 
@@ -61,8 +61,8 @@ First show the person the three documents that apply to Minimal and ask them to 
 mkdir pitstop && cd pitstop && mkdir licence
 # 1. the file — verify before you trust it (stop on mismatch):
 curl -fsSL --proto '=https' --proto-redir '=https' -o docker-compose.yml \
-  https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/compose/0.3.6/docker-compose-v0.3.6.yml
-echo "aef875eb39bafde36e2a26b74910d7519adb354602c8a332a556d70193861ad6  docker-compose.yml" | shasum -a 256 -c -   # Linux: sha256sum -c -
+  https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/compose/0.4.0/docker-compose-v0.4.0.yml
+echo "a982835c31b5a89d71131a8722a67144b452d02db4d154217a78aeba408b778d  docker-compose.yml" | shasum -a 256 -c -   # Linux: sha256sum -c -
 # 2. the licence:
 cp ⟨licence file path⟩ licence/licence.json && chmod 644 licence/licence.json
 # 3. pitstop.yaml (minimal; add the domain/admin block only for lan/domain):
@@ -104,11 +104,21 @@ The human reads it, signs in, changes it at first sign-in and deletes the file. 
   `(umask 077; docker compose run --rm -T mcp-token --json --name <client> > mcp-token.json)` — the human copies it into their client and deletes the file.
   `docker compose run --rm -T mcp-token --revoke <token_id>` ends one. The installer's Ready screen offers the same, shown once.
 
+## Workspace tokens — release 0.4.0 and later
+
+- The static credential for agent frameworks and scripts (Dify, Langflow, n8n, …): one header, no OAuth dance. Mint ONLY when the human asks for one, and treat it like the MCP token — never
+  print the value, write it where only they can read it:
+  `(umask 077; docker compose run --rm --no-deps resolver token mint --slug <org slug> --roles viewer > mk-token.txt)` — stdout is the bare `mk_…` value, shown once, stored only as a hash.
+  `--roles` is the whole grant (`viewer`, `editor`, `admin`; least privilege wins); expiry defaults to 90 days (`--expires 30d`; `--expires never` must be typed).
+- It rides the `LB-Access-Token` header (or `Authorization: Bearer mk_…`). Audit: `… resolver token list --slug <s>` (metadata only). Kill: `… resolver token revoke --slug <s> --id <n>` —
+  refused on the very next call. Refusals are named in the body (`token_never_issued`, `token_expired`, `token_revoked`, `rate_limited`): read them back to the human instead of guessing.
+- Every downloaded collection and environment has an EMPTY `mk_token` variable for it. Nothing fills it automatically, by design.
+
 ## Verification — named checks, report each with its output
 
 - `docker compose ps`: `setup` Exited(0) [and `provision` Exited(0)], everything else Up;
-  the healthchecked ones (`pg-*`, `relay`, `minimal`, `zitadel-login`, `caddy`, `apisix`,
-  `resolver`) show `(healthy)`.
+  the healthchecked ones (`pg-*` — four of them since release 0.4.0, `pg-resolver` included —
+  `relay`, `minimal`, `zitadel-login`, `caddy`, `apisix`, `resolver`) show `(healthy)`.
 - `docker compose run --rm tour` exits 0 — editor reads (HTTP 200), viewer refused (HTTP 403,
   role named), and the MCP door checked (release 0.2.0+: `POST <api>/minimal/mcp/rpc/v1` without a token is refused with 401 and its health route answers 404; older releases: the agent endpoint is
   intentionally dark). This is the stack's own release check.
@@ -121,6 +131,11 @@ The human reads it, signs in, changes it at first sign-in and deletes the file. 
   `docker compose run --rm -T ca-cert > pitstop-ca.crt` (per-device trust is the human's step).
 - Postman hand-off: `docker compose run --rm -T postman-env > acme.postman_environment.json`
   emits the complete environment with the demo users' credentials — give the human both files.
+- Workspace tokens (release 0.4.0+): mint a throwaway viewer token, prove 200 with it and the
+  NAMED 401 without, then revoke it and prove the named refusal flips:
+  a junk value in `LB-Access-Token` answers `401` with `token_never_issued` in the body; the
+  minted value answers `200` on an open table; after `token revoke`, the same value answers
+  `401` with `token_revoked`. Report all three codes and reasons.
 
 ## Failures — symptom first, then the one cause to check
 

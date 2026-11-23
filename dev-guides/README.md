@@ -1,6 +1,6 @@
 # Minimal Pitstop — tutorials, how-to guides and reference
 
-Minimal turns your database tables into a governed REST API with built-in identity, roles, a sample app and an MCP door for AI assistants. Pitstop runs the whole stack on one machine with Docker, from one compose file. These guides document release 0.3.6.
+Minimal turns your database tables into a governed REST API with built-in identity, roles, a sample app and an MCP door for AI assistants. Pitstop runs the whole stack on one machine with Docker, from one compose file. These guides document release 0.4.0.
 
 The guides come in three kinds. Pick by what you are doing:
 
@@ -45,6 +45,7 @@ The skill installs by the file route (no browser), so it also fits servers you o
 | [Change the ports, or run a second install](howto-ports-and-a-second-install.md) | free ports 80/443, or two stacks on one Docker engine |
 | [Add Google or GitHub sign-in](howto-social-signin.md) | social sign-in on a LAN or Hosted install |
 | [Connect Minimal Studio](howto-minimal-studio.md) | the desktop client, the `schema` role, and the two opt-in security switches |
+| [Give an agent framework a static credential](howto-workspace-tokens.md) | mint, use, audit and revoke workspace tokens (`LB-Access-Token`), release 0.4.0+ |
 
 ### Reference
 
