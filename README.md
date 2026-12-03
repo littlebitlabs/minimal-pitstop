@@ -52,10 +52,10 @@ mkdir pitstop && cd pitstop && mkdir licence
 
 <!-- mirror:begin (rewritten by scripts/sync.sh) -->
 ```bash
-V=0.4.0
+V=0.5.2
 R=https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/compose/$V
 curl -fsSL --proto '=https' --proto-redir '=https' -o docker-compose.yml $R/docker-compose-v$V.yml
-echo "a982835c31b5a89d71131a8722a67144b452d02db4d154217a78aeba408b778d  docker-compose.yml" | shasum -a 256 -c      # Linux: sha256sum -c
+echo "bab683750e4140ba7c83f753fef04c58e1078d16c1b0c5d6fdca64caa07281bc  docker-compose.yml" | shasum -a 256 -c      # Linux: sha256sum -c
 ```
 <!-- mirror:end -->
 

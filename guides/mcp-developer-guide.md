@@ -21,7 +21,7 @@ sequenceDiagram
 
 ## 1. Connect
 
-An MCP token is minted by an admin, once, and shown once. On the Ready screen press **Create a token**, or from the install folder:
+An MCP token is minted by an admin and printed at mint; treat it like a password. (A caller can read its own token's full string again with `list_access_tokens` — no other identity ever can.) On the Ready screen press **Create a token**, or from the install folder:
 
 ```bash
 docker compose run --rm -T mcp-token
@@ -53,9 +53,9 @@ curl -sS -H @headers.txt -X POST http://api.localhost/minimal/mcp/rpc/v1 \
 {"jsonrpc":"2.0","id":1,"result":{"ttlMs":60000,"cacheScope":"private","tools":[{"annotations":{"destructiveHint":false, ...
 ```
 
-![tools/list: 115 tools](images/mcp-01-tools.png)
+![tools/list](images/mcp-01-tools.png)
 
-*The answer lists 115 tools. Each has a description and an input schema; read both before you call it.*
+*The answer lists every tool — 116 of them on this release. Each has a description and an input schema; read both before you call it.*
 
 Call a tool with `tools/call`. The answer is always the tool's own reply as text:
 
@@ -115,13 +115,9 @@ config:
   cache_result: false
 database:
   type: postgres
-  username: acme_core
-  password: <db-password>
+  username: acme_api
+  password: <api-password>
   name: acme
-  timeout_secs: 60
-  idle_timeout_secs: 60
-  max_open_connections: 5
-  max_idle_connections: 2
   machine:
     - host: pg-app
       port: "5432"
@@ -131,11 +127,22 @@ mcp:
     - admin
 ```
 
-The password is the one the installer generated for the `acme_core` database role. It is a secret; read it into a file and keep it out of chat:
+`acme_api` is a database login you make for your definitions — give it only what the endpoints need. (Writing the install's own registered login, `acme_core`, or no login at all, makes Minimal fill in the registration's credentials, and that needs a role in `schema_write_roles` — which this stack grants only to the first admin, so a plain admin token is refused 403.) From the install folder, generate a password into a file and create the login:
 
 ```bash
-docker compose run --rm -T --no-deps --entrypoint cat provision /state/pg_app_core > db-password.txt
+(umask 077; head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > api-password.txt)
 ```
+
+```bash
+docker compose exec -T pg-app psql -q -U acme_app -d acme <<SQL
+CREATE ROLE acme_api LOGIN PASSWORD '$(cat api-password.txt)';
+GRANT USAGE ON SCHEMA public TO acme_api;
+GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA public TO acme_api;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO acme_api;
+SQL
+```
+
+The password is a secret: it lives in `api-password.txt` and in the document you deploy, nowhere else — keep both out of chat.
 
 Send the document to `create_definition`. The endpoint is live when the call succeeds:
 
@@ -149,7 +156,7 @@ Send the document to `create_definition`. The endpoint is live when the call suc
 
 ![create_definition](images/mcp-05-deploy-write-api.png)
 
-*The document and the answer. The password is masked in the screenshot.*
+*The document and the answer. The password is masked in the screenshot (taken on an earlier release: it still shows the registered login, which now needs `schema_write_roles`).*
 
 `final_url` is the stored path: your project's prefix is put in front of the `uri` you wrote. `call_api` takes it, a method and a version. For `post` the `body` is the endpoint's input.
 
@@ -192,7 +199,8 @@ The same call over the other two modes:
 - **mcp** opens the endpoint to agents. `call_api` admits a caller only when `mcp.enabled` is true and one of the caller's roles is in `mcp_roles`.
 - **http** gives the method, the path, the version and the input and output types. A path and method are unique in a space; a second document on the same path and method is refused with 409.
 - **logic** is an ordered list of steps. A step is `- sql: <one statement>` or `- lua: <name>` followed by `code:`. `?:name` takes the value of the input called `name`.
-- **config** and **database** are mandatory. The database block is a full connection, not a reference.
+- **database** must name a database the project registered: the type and name must match a registration, and the hosts, pool size and timeouts are always the registration's (per-definition `timeout_secs`, `idle_timeout_secs`, `max_open_connections` and `max_idle_connections` are ignored, answered under `deprecated` and stripped from the stored document). With a username and password of your own login, anyone who may save definitions can deploy; naming the registered login, or none, needs a role in `schema_write_roles`.
+- **identifiers**, **config** and the body types may be left out since Minimal 0.69.2: the definition is then saved as the caller's own, in the caller's space.
 
 ### Change and manage what is deployed
 
@@ -461,7 +469,7 @@ Every call you make is recorded to your session, and `read_my_audit_trail` shows
 
 ## Check yourself
 
-- `tools/list` answers with 115 tools.
+- `tools/list` answers with 116 tools.
 - A `create_definition` on a path that exists answers `409 Conflict`; a document without `feature_id` answers `400`.
 - After the `crm/new-deal` call the app shows 41 deals; after you delete the row it is 40 again.
 - `auto_read_rows` on a locked table is refused with `403`; after you unlock it and assign a template that names your role, it answers with rows.
@@ -471,5 +479,5 @@ Every call you make is recorded to your session, and `read_my_audit_trail` shows
 ## Limits
 
 - Deployed endpoints and apps live in the install's definition store. They are not part of the data tables, and `docker compose down -v` erases them with the rest.
-- A token's secret is shown once. Revoke it with `delete_access_token`, or with `docker compose run --rm -T mcp-token --revoke <token id>`.
+- A token's secret is printed at mint, and `list_access_tokens` returns the caller's own token strings again — another identity never sees them. Revoke a token with `delete_access_token`, or with `docker compose run --rm -T mcp-token --revoke <token id>`.
 - Switching MCP off removes the listener: with `mcp: false` in `pitstop.yaml`, or `PITSTOP_MCP=false`, nothing answers and no token works.

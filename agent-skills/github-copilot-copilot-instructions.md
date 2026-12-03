@@ -1,4 +1,4 @@
-<!-- generated from pitstop-setup-SKILL.md v0.4.0 by scripts/render-agent-skills.sh — do not edit by hand -->
+<!-- generated from pitstop-setup-SKILL.md v0.5.2 by scripts/render-agent-skills.sh — do not edit by hand -->
 
 # pitstop-setup
 
@@ -14,7 +14,7 @@ You are installing a 13-container stack: Minimal Core (a governed REST API over
 Postgres), Zitadel for identity, a licence relay, an API gateway and a sample app — from ONE
 docker-compose file. The stack grades itself; your job is to prepare, start, verify and report.
 The full human guide (troubleshooting table included) is published at:
-https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/docs/0.4.0/minimal-getting-started.md
+https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/docs/0.5.2/minimal-getting-started.md
 
 ## Inputs to collect before any command (stop and ask if one is missing)
 
@@ -62,8 +62,8 @@ First show the person the three documents that apply to Minimal and ask them to 
 mkdir pitstop && cd pitstop && mkdir licence
 # 1. the file — verify before you trust it (stop on mismatch):
 curl -fsSL --proto '=https' --proto-redir '=https' -o docker-compose.yml \
-  https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/compose/0.4.0/docker-compose-v0.4.0.yml
-echo "a982835c31b5a89d71131a8722a67144b452d02db4d154217a78aeba408b778d  docker-compose.yml" | shasum -a 256 -c -   # Linux: sha256sum -c -
+  https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/compose/0.5.2/docker-compose-v0.5.2.yml
+echo "bab683750e4140ba7c83f753fef04c58e1078d16c1b0c5d6fdca64caa07281bc  docker-compose.yml" | shasum -a 256 -c -   # Linux: sha256sum -c -
 # 2. the licence:
 cp ⟨licence file path⟩ licence/licence.json && chmod 644 licence/licence.json
 # 3. pitstop.yaml (minimal; add the domain/admin block only for lan/domain):
@@ -100,7 +100,7 @@ The human reads it, signs in, changes it at first sign-in and deletes the file. 
 
 - It is ON by default: a NEW PUBLIC ROUTE, `POST <api URL>/minimal/mcp/rpc/v1`, exists after the first start (it needs an access token; every other path under `/minimal/mcp/` is a 404). Say so to
   the human. To keep it off: `mcp: false` in `pitstop.yaml` BEFORE the first start (or `PITSTOP_MCP=false` in `.env`, then `docker compose up -d`).
-- Never mint a token for yourself and never print one: an admin token reaches 115 tools (rows, definitions, permissions, tokens) and is as powerful as the initial password. If the human wants an AI
+- Never mint a token for yourself and never print one: an admin token reaches 116 tools (rows, definitions, permissions, tokens) and is as powerful as the initial password. If the human wants an AI
   assistant connected, write the token where only they can read it, and report the path, not the value:
   `(umask 077; docker compose run --rm -T mcp-token --json --name <client> > mcp-token.json)` — the human copies it into their client and deletes the file.
   `docker compose run --rm -T mcp-token --revoke <token_id>` ends one. The installer's Ready screen offers the same, shown once.
