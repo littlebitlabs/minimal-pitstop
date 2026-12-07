@@ -1,7 +1,7 @@
 ---
 description: Install and verify Minimal Core's stack ("Pitstop") from Littlebit's hosted docker-compose file, in localhost, lan or domain mode. Use when asked to set up Minimal / Pitstop from a compose file with a licence file and a LICENSE_SECRET, to move an install to lan or domain mode, or to verify such an install.
 ---
-<!-- generated from pitstop-setup-SKILL.md v0.5.2 by scripts/render-agent-skills.sh — do not edit by hand -->
+<!-- generated from pitstop-setup-SKILL.md v0.5.3 by scripts/render-agent-skills.sh — do not edit by hand -->
 
 # Pitstop setup — agent skill
 
@@ -13,7 +13,7 @@ You are installing a 13-container stack: Minimal Core (a governed REST API over
 Postgres), Zitadel for identity, a licence relay, an API gateway and a sample app — from ONE
 docker-compose file. The stack grades itself; your job is to prepare, start, verify and report.
 The full human guide (troubleshooting table included) is published at:
-https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/docs/0.5.2/minimal-getting-started.md
+https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/docs/0.5.3/minimal-getting-started.md
 
 ## Inputs to collect before any command (stop and ask if one is missing)
 
@@ -61,7 +61,7 @@ First show the person the three documents that apply to Minimal and ask them to 
 mkdir pitstop && cd pitstop && mkdir licence
 # 1. the file — verify before you trust it (stop on mismatch):
 curl -fsSL --proto '=https' --proto-redir '=https' -o docker-compose.yml \
-  https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/compose/0.5.2/docker-compose-v0.5.2.yml
+  https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/compose/0.5.3/docker-compose-v0.5.3.yml
 echo "bab683750e4140ba7c83f753fef04c58e1078d16c1b0c5d6fdca64caa07281bc  docker-compose.yml" | shasum -a 256 -c -   # Linux: sha256sum -c -
 # 2. the licence:
 cp ⟨licence file path⟩ licence/licence.json && chmod 644 licence/licence.json
