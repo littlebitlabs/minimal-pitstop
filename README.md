@@ -4,6 +4,12 @@
 
 This repo holds the compose file and the guides, mirrored byte for byte from the [Littlebit Labs artifacts registry](https://artifacts.littlebitlabs.com). It has no source.
 
+## How it fits together
+
+![Pitstop architecture: your browser, API tools and AI assistants enter through Caddy and the APISIX gateway; the resolver and Zitadel say who you are; Minimal Core does the work; four private PostgreSQL databases hold the data](guides/images/pitstop-architecture.png)
+
+Follow a request left to right: everything enters through one front door, is checked and given a verified identity, and only then reaches Minimal Core and your data. The [architecture guide](guides/architecture.md) walks through it tier by tier, shows the six steps one API call takes, and the five steps of an install.
+
 ## Before you start
 
 - Docker (Engine 26+, Compose 2.17+) on Linux or macOS.
