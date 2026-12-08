@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial: make it yours — serve your own database</title>
+<style>
+:root { color-scheme: light dark; }
+body { font-family: system-ui, -apple-system, sans-serif; max-width: 48rem; margin: 0 auto;
+  padding: 2rem 1rem 4rem; line-height: 1.6; color: #1c1c1e; background: #ffffff; }
+h1, h2, h3 { line-height: 1.25; } h1 { font-size: 1.7rem; } h2 { margin-top: 2.2rem; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em;
+  background: #f1f1f3; border-radius: 4px; padding: .1em .35em; }
+pre { background: #f6f6f8; border: 1px solid #e3e3e7; border-radius: 8px; padding: .9rem 1rem;
+  white-space: pre-wrap; overflow-wrap: anywhere; } pre code { background: none; padding: 0; white-space: inherit; }
+table { border-collapse: collapse; margin: 1rem 0; width: 100%; }
+th, td { border: 1px solid #d9d9de; padding: .4rem .6rem; text-align: left; vertical-align: top; }
+th { background: #f1f1f3; }
+img { max-width: 100%; height: auto; }
+em { color: #555; } a { color: #0b57d0; }
+.brand { display: flex; align-items: center; gap: .6rem; margin: 0 0 1.4rem; font-size: .9rem; font-weight: 600; }
+.brand img { width: 28px; height: 28px; }
+.crumb { font-size: .85rem; margin-bottom: 2rem; } .crumb a { text-decoration: none; color: #666; }
+pre.mermaid { background: #ffffff; text-align: center; }
+@media (prefers-color-scheme: dark) {
+  body { color: #e6e6e8; background: #121214; }
+  code { background: #232327; } pre { background: #1b1b1f; border-color: #2e2e33; }
+  th { background: #232327; } th, td { border-color: #333338; }
+  em { color: #a0a0a5; } a { color: #8ab4f8; } .crumb a { color: #909095; }
+  pre.mermaid { background: #1b1b1f; }
+}</style>
+</head>
+<body>
+<p class="brand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAwFBMVEVoZ2fV1NKlpaX09PReXV9eXV1dXFsyMTCYl5iYl5YzMjGbmZl7fIEzMjA0NDPCwL3AvrzU09JCQD48PUDV1NNAPj1+gIVycpE+QEKBfnqBfXqCgH59fYDo6LqUampCQT6+vsGEgX5PIyNXVy4pKXKdnXZ+foEAAP+4uOWEgX1qmZlCQT5+gIL//39APj7Av8DEwb7Cv8KAf37Dv7z/qqqZzMw+RD4AAABnaGpWVleIh4lISEl2dnioqKiWlpe3trZfXYFFAAAAQHRSTlMP+xUI4qJf9V+iD9v5pFz++1/s+Z74+Bb99Fj4tA8Pbv+eCR0ECFUBB1kPp5cCavxbTLiZAwUpAPz8/Pv7+/z8/MWT8wAADVlJREFUeNrlWod23EYSnAUGGRu4FKksKzlfTpg8//9XV9WDJVeSSYm8u/fuPcOWteQCXdO5umG1/I8v9fsAqPjn4uLJRq4nTy5ef1yWuv5vAUD8eBJ+cz2pvxHi6wCQcrH5revimyC+BgAR/SowJ/c8BOdSPEHUAv8fAeDrYpzsjPX+Cv903nuTVkNVX0VQX/lWifxo/LHDtW2aRuPTVefDXiAqiYDHAtS1EilBhLfrvbVqfz1CjZermapHA9TVyPNnjxPvREyFq0RWq2ErcUZ/P8K9AMtA83Sd39HSqh8OOedpaOXL1vvOFYT6cQCVxE/uvMZNdT/cBmge+JhqbBeKH+rHANTqKZ/2XtMEw6c5cBAtbhDuyQf1FQOZI+WrCcfO0YVgQighOiHCltaKlYZ73KDu/oIKpM5WixpFfvBdubyYPhKhscd4v6PvARg2h2x9K582ebIMVVwCEW8RfM5QRz0YoIZZcvKahiixtIbqonb47MRKaqnMZQDC3SrcBfDHpcr7rH2/qPcQ9tZ2WzqybendqikIDdGNjxleqB8IoJYeMe91DRF5s3HdllETJUZHAF118HWmkV7ZEGO+M1TvBhgQNpZnbCDJdni+2WSIwk/Qou08wF7BMhVUmN7eGUjqziwDQDL98s9FwwOeMvMmptlRC/7EWErjMi6zRQWf6sdo4Aw0HwWgogKwVNdZIMS2rrUVJNjSGCBUd4i6ByDGZGpEk8bJNX6lN4eOUWphJfzc+8S/cYRAFfoHAzQpplDjg06brGEA/J0QLdvuubih1igTbsQNk3ZuegSAizFQ8SZkGlu13mxysyxbLxGK38MJkofGOTc8GKANKbpeCo6bNpNEf9wEIHWwEf7+wdAZBAiPAED4hTSlBnlQeY3QmVpVTXljkAQ6CkBlDgXgws0uTcvHh1ZTMAg4F+Wg8RKcB1Y8r0q+CcC+mOgCdwLgwcWuMS4mVVLJXEPoHsWP3m7Q76GJgolci+8v5nD9cADKDSlPNVTodWeNm6ZkLU+smdpAhpNnAYCJHuwDfFNrkyaETcVcst7yagDXQpmEKFJukw017J2b5wY5/TCAiimaYn5BN6hGg3c1LaSMDt4wLBYRfInlbnDuem4erIF0kzn9OffCf2EqJUxs2OR9YunQ+4ODImMBaB8DUKEIIH4Gtd5Hni3dE1W2/pCggIidXJjDXRRP3cvbYXvE6iYO620KEYo2YaT2IUgtxdbJgQpUy48Pp47wrvUhgU6Dbg3vBiTaJkYQ1eKBbJrlA+6J4Bp3ueCr5Le1XiON8olyxeg05StUQEcFVD0lY0L/OAA6VVuYKcVyJReYC8UVGseGGWkh88CWqf5R1a/JdMkbwHOtNvAjaJfRvlEif5+DUKZlgoVMc0/V/JJTV58xPNU2/uiZal43TCdF+c72zJA+zsaY6ptpSy031heYKZ8MQ9+fwqdtd9+1rRI7vINH9gmhOkIF+NzYZvlG4sXOXX06USJ++vObFCsFI7TInzIUsNU3UkcmLCfKt5nXGZfOVObn9sWLfiCp2G9eQj5uR1q7cK2b+0raJ8evnmzeppQmxktC6JyjnK79fl8yQdHX0c3G1t8EgOP/ZZOvDUpvMCicmMLgVpbsYqoDT37Ih0N87rXIV6v8UoZUVTHw6rsAFI/vEBBB2yMmPnhUwbUNwge0J6PH7MVw6bm9aiomAOVjZKAzljO5daV+CwBumjLE4+Rd01bnLBtBapkI6OwvoZvmtMn8QLFLaTZ0NsVX/QUv+ai+AEBCgigyj7otfzUqVZVEUyuI1himdCORqli8cf7knGl+QTAt/d+nG3cRo/oMQPJF4/gifhx/y4z105IF0rnU8jeRLy1u6TFK8CcGR9yXTYk6fxj2iQHyfbfDb76nAv0wDNOEGtqLDmrFVKNaiyAFOnvkt0NmtUAlAXtJrFqYqV6flJCnlzrCvf6qK51FDULS1xjdx6Efl08yCQHkEnxiuoqxlOk6fRt2hJhOuUeAqh4o/wj5o4gvCs/XorTEaP8JAnkluJA54nftlLSVft0y6kCOsSrJyKAVQYmD4V9sBtjAR/Ss6CQXjIbep2yb2tvlEHsp9zpHags7QX57EzdPW0Bg5tmsCBRapetb+Yh0lGV71XW/YrVyPFpkGiH2w43jRvBeQNsdolU7ITOU9H0p7zLBWYxCZWQQ2pGC7mReXTSmjgC07e6mjDY4j5SmQZ0QwJj0HLZESggNUos39VnMUYnI4ZYzPBRBS4INl7EW+WZNBcXrQ9lJuCyOU9K2yPmsnu1ODBT4JCW9YNhJ5cVBPHTImcOtogLOdlqm6pgn00ms3jqUJ6JR4YxBSg0HAgRL93Shr40WIQiNCTGKOt5wbgOCgbHVj5LyCDfPirtLyOauxNLSDrx4oPo9zApugRCXWbIAmO/wKUABsD21/BxzADkAx8HKgQgtdj0Z9z9lDkMBy+wPYFKrfOiS4xTZb15IojSGiZVkoq8nhL3weGSDpyvbNAVZlJg55n3YkSHTDYlfTnEWD1BoonyoErBZMRoXi/XEOQwTmUPbT4yTGizbEECnFPjkazPNLhxlj2FiPnBKqTRVQNuuXAL9RyKNhguPdnm/tE4WN5KakJunVvzG1HC9UDlogDnzJwOAVtYJ0G5Lw46I0ClnXZHYIlbB/nsBIBWcsut0PZbzs6wiD66wwoSDixQAGEcTOfAYtkxMKAKAUSXpkukYQrGKcaR+5goHrdSQkvVzvYw6ZiqgFgAnlD1VusGWCE7EsBmAwgmAIYA9ASAbESV9CyVq7EkOseEIdgzZ9epVSt4zS02MnqR25yhfmoKUUEyvYQr4+YM1Gv/i0ZfQqwDkAg3ACTX7EFjL6F1+GLyOblDXyXWgUDA8LcSBPmYNTYp0yYIOk7xM4uzVGDmW5wAgEPYsE+O7stJX0VgtBcC7GA4RzB6mVjMA6GPM3bMkvYkJuxuk9VgmjnH5zhsXxKogppxtBjhfokinLHNoy4BokFsJSdp04cARqw8eVBa54rpQAALWT8tOx+fiihalmvEDt6M8OqigLADo3Z40knngg9gIOjTNbtl2icbvPYC2ZwDJnwBoqp0FLWFQoZ+EhBlJMS21o2kaMA4NGlfbS09NKk83S6ngRVMK/ArgENmiQQGYoxMAnyaPPhmwa7GGUTIiMnygjXZmBoAcHU6Aag2MN+mx8AhULBe2AhDPALRLVgAg0TKaLk0kGwcuPeew0RFBgYOrRX7z6L2/pDPGGrbCc6xYY2uS9IhlgFqiifNoLQr1xBgIbnWKluM6T5V6NLnuXx3aipF9CDLaMo5c0HRCjUpjuJB8eiWJGIchHzI03kqlclFCAT4wWjLZTjVLQTQBuw/VXWI8Tqh7y0ilGYc9DmqZIzijtm+4FBQVCM1Gj6aXZmjTgSP9NaCC0I6DgecG1YNt+MQNhEbd5kJg10EcgnenVAEY6U1DuSPPJLahCtxXLL+Q9yFKL/GUlvUUvEp7omKZ2fSqRn2xrpeMTe4liTJmJvDTndjcGQGwnkPAuGyFDPA3qGpGBLLjyaJB/0kYHEp48Du6wLIbsVJdixMq+usljYWwa3eSYVBEyL/yAgDt4GZjZS/eXfrATYIwVXJlHHqE2EgGWnNNhRPodWmoEzhJi1KW0gCEuixDpN7bsvTChQXh8tMldKIKiKzuEuNn+xEFceW3CNcX8J1Gr6hVDd7t5WHaKISBwYghD9lbCfllPMHXXBAxTD1HGrZCS1bTSpPD+yjDbeDN9cOEOubLzmeAoTxinE0fvc44fKxIoNN+Gp5KXAMsBmEzFeSz98qOB36XAbYgIBzwzkUYSDvEQ7LPfHkEhMwjrz6q+seanSpMjFAgoASjG08oRBlt3jb1qZatNKqynJi1vHxq/TOcN5ymdJSC43oSjP+hYx9TslACjSorK7WlsYVoxcLOqWPFKFkHPWlfgJAZEAEEgEukBFs+XzAgVFWhQunZpRVeVFZb7FrikFY4MgGdUBK6kMsoc1odq5oIbn5VlwDacj6/LG9G/Dq8LcMUUUwYS6vaiCf0m355X5VDIV1XylnLGwJv/3BDG8EX6DPHcJN4aJEHqBKs5G0ZBrCWsaiPq1HLXgj7uSzPLMv3Ld4nNo2MYjQ06QUOc8atDUbR5OZK+OVyygNVzrNU79jd2cWq04QjWz+DXj1U56xxfMMiDC68HuYWoYyETm5/c/v+RiB60CHYzPQn2eW/P8DMiB/XCCompXK2SvMtbOg/G3Aqrc2Mba2caOXJhYX0GAbds0t/s0BSN7stsCO8IsupuTkRBjWksvdfbJuYA1zwYH6OZ5sMZAKIINYAz6yubiXfnsrKgg7T4zuuJgZMapHzi/7y3QNNRwTDB/bct3FmTAecz/B181B/OmWupxrARbFlvF2fYcy25zd/poSRK2CQy/mw35PPMsYNq4f6clchw49hgJQFWmJlDp/c/JkS1Qph18s/Q2LjiVO5/GLbIs9omXjXa+iX85s/e5NHn74KZwh4dOjrz0fe8x/4TNVjbYBq08i9972Nlukc92N0QsxyfpKlhfo9/q8n/9cA/waOesjEWUUUjQAAAABJRU5ErkJggg==" alt="" width="28" height="28">littlebit labs</p>
+<p class="crumb"><a href="README.html">&larr; Minimal Pitstop guides</a></p>
+<h1>Tutorial: make it yours — serve your own database</h1>
+<p>You will add your own PostgreSQL database to a running Minimal, decide who may read and change it, and call it from your own address. Allow about thirty minutes.</p>
+<p>This was run on release 0.5.3 with Minimal Studio 0.193.1 and a LAN install. The screenshots show Studio in a browser; the desktop app has the same pages. The address at the top right of the screenshots belongs to the test setup, so yours will differ.</p>
+<pre class="mermaid">flowchart LR
+  A[Your database] -->|add it in Projects| B[Minimal]
+  B -->|index| C[tables]
+  C -->|template| D[who may read and write]
+  D --> E[your API]
+</pre>
+<p><em>Your database stays where it is. Minimal connects to it and puts rules in front of it.</em></p>
+<h2>What you need</h2>
+<ul>
+<li>A running install served over HTTPS: <a href="install-lan.html">LAN</a> or <a href="install-hosted.html">Hosted</a>. Studio in a browser refuses a Local install (&quot;The issuer is not a safe https URL&quot;), and the desktop app on Local has not been tried.</li>
+<li>Minimal Studio, from its <a href="https://github.com/littlebitlabs/minimal-studio/releases">releases page</a>. Check the download against <code>SHA256SUMS.txt</code> and its signature, as the repository describes.</li>
+<li>A PostgreSQL database with its tables in the <code>public</code> schema, and a login for it. Tables in other schemas are not served.</li>
+<li>The database must be reachable <strong>from the server</strong>, so <code>localhost</code> will not work. For a database on the same Mac, use <code>host.docker.internal</code>. On Linux use the machine&#39;s network address (not tried).</li>
+</ul>
+<h2>1. Protect your data first</h2>
+<p>Do both before you add anything real.</p>
+<ol>
+<li><p><strong>Switch off the demo administrator.</strong> It can read the passwords of the databases you add. In the console (<code>https://auth.&lt;your-name&gt;/ui/console</code>): <strong>Users → Service Accounts → svc-admin → Actions → Deactivate</strong>. Do not delete it: a deactivated account stays off after a restart or an upgrade, while a deleted one can be created again by a later release. The tour still passes, and an Admin environment file you exported earlier stops working.</p>
+<p><img src="../guides/images/make-yours-01-svc-admin.png" alt="svc-admin shown as inactive"></p>
+<p><em>The demo administrator, deactivated.</em></p>
+</li>
+<li><p><strong>Know the default.</strong> As soon as you add a database, every role, the demo viewer included, can <strong>read</strong> all its tables. Writing is locked. Step 5 closes reading too.</p>
+</li>
+</ol>
+<h2>2. Turn on an authenticator</h2>
+<p>Studio locks its admin screens for a sign-in without a code (<a href="https://github.com/littlebitlabs/minimal-studio/blob/main/book/04-identities.md#when-the-admin-screens-are-locked">its book, chapter 4</a>). In the console: your picture → your account → <strong>Password and Security → Add Factor → Authenticator Application</strong>. Scan the code, type the six digits, and sign in again.</p>
+<p><img src="../guides/images/make-yours-02-authenticator.png" alt="An authenticator listed as Ready"></p>
+<p><em>The factor is <strong>Ready</strong>. Keep the setup key somewhere safe: there are no backup codes.</em></p>
+<h2>3. Add your database to the project</h2>
+<ol>
+<li>Open Studio, choose <strong>Gateway</strong>, type <code>https://api.&lt;your-name&gt;</code>, and sign in with your password and code.</li>
+<li>Open <strong>Projects</strong>. Your install serves <strong>one project</strong>, so your database joins it. Studio can create other projects, but your sign-in cannot reach them.</li>
+<li>On the project press <strong>Add database</strong>. Fill in the host, port, user, password and database name.</li>
+<li>Wait for <strong>The Core can open this connection</strong>, then press <strong>Add database</strong>.</li>
+</ol>
+<p><img src="../guides/images/make-yours-03-add-database.png" alt="The Add database window"></p>
+<p><em>The connection is tried before anything is stored.</em></p>
+<p><img src="../guides/images/make-yours-04-two-databases.png" alt="The project with two databases"></p>
+<p><em>Your database (<code>shop</code>) beside the sample (<code>acme</code>). To remove it later: <strong>Edit connections → Remove</strong>, leaving <strong>Also delete the catalogue</strong> unticked. Nothing in your database is deleted.</em></p>
+<h2>4. Make new tables known</h2>
+<p>The tables that exist when you add the database are picked up at once. For a table you create later:</p>
+<ol>
+<li>Open <strong>Table Indexing</strong> and choose your database under <strong>Scan</strong>.</li>
+<li>Press <strong>Scan again</strong>, then <strong>Select all new</strong>, then <strong>Index 1 table</strong>.</li>
+</ol>
+<p><img src="../guides/images/make-yours-05-index.png" alt="A new table waiting to be indexed"></p>
+<p><em><code>warehouse</code> is new. After indexing, every role can read it, although the page says it is created locked.</em></p>
+<p>You can also change tables from Studio: <strong>Schema Changes</strong>, choose your database, type the SQL, tick <strong>Re-index the database afterwards</strong>, and run it. It runs as the login you gave in step 3, and a table made this way starts fully locked.</p>
+<p><img src="../guides/images/make-yours-06-schema-change.png" alt="A table created from Studio"></p>
+<p><em><code>CREATE TABLE</code> succeeded on your database. On the sample database the same statement is refused (<code>permission denied for schema public</code>), which is intended.</em></p>
+<h2>5. Say who may do what</h2>
+<ol>
+<li><p>Open <strong>Permission Templates → New template</strong>. Give it a name and add roles to each verb. Here editors and admins may create, read and update, and only admins delete. Press <strong>Save</strong>.</p>
+<p><img src="../guides/images/make-yours-07-template.png" alt="The new template"></p>
+<p><em>Empty cells are closed. The viewer is in none of them.</em></p>
+</li>
+<li><p>Open <strong>Table Governance</strong> and choose your database in the box at the top.</p>
+<p><img src="../guides/images/make-yours-08-governance.png" alt="Table Governance before any template"></p>
+<p><em>Freshly indexed tables say <strong>serving reads only</strong>.</em></p>
+</li>
+<li><p>In your table&#39;s row choose the template. Press <strong>Apply and unlock these</strong> so writing opens for the roles in the template.</p>
+</li>
+<li><p>Press <strong>Access</strong> to check. AI assistants (MCP) and machine channels stay locked.</p>
+<p><img src="../guides/images/make-yours-09-access.png" alt="The access panel"></p>
+<p><em>The four verbs are open to the template&#39;s roles only.</em></p>
+</li>
+</ol>
+<h2>6. Check it as two people</h2>
+<p>The address of a table is <code>https://api.&lt;your-name&gt;/minimal/api/rest/auto/v1/&lt;org&gt;/&lt;project&gt;/pg/&lt;database&gt;/&lt;table&gt;</code>. The part before the table is your <strong>database name</strong> (Minimal calls it &quot;schema&quot;), not <code>public</code>. Get a token as in <a href="../dev-guides/reference-rest-api.md#a-token">The REST API</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Call on <code>shop/customer_order</code></th>
+<th>Viewer</th>
+<th>Editor</th>
+<th>Admin</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>read</td>
+<td>403</td>
+<td>200</td>
+<td></td>
+</tr>
+<tr>
+<td>add a row</td>
+<td>403</td>
+<td>201</td>
+<td></td>
+</tr>
+<tr>
+<td>delete a row</td>
+<td></td>
+<td>403</td>
+<td>200</td>
+</tr>
+</tbody></table>
+<p><em>Blank cells were not tried.</em></p>
+<p>To add a row, send <strong>every</strong> column that cannot be empty, including <code>id</code> and columns that have a default, or the answer is <code>417 missing required fields</code>.</p>
+<h2>7. Write your own endpoint</h2>
+<ol>
+<li><p>Give the endpoint its own database login that can only do what it needs:</p>
+<pre><code class="language-sql">create role shop_api login password &#39;&lt;a-long-password&gt;&#39;;
+grant usage on schema public to shop_api;
+grant select on product, customer_order to shop_api;
+</code></pre>
+</li>
+<li><p>In Studio, <strong>Features → New Feature</strong> (endpoints live in a feature), then <strong>Custom API → Pick a workspace</strong>, choose it and press <strong>Apply</strong>.</p>
+</li>
+<li><p>The editor is filled in with your identifiers. Set the rest and press <strong>Validate</strong>, then <strong>Deploy</strong>:</p>
+<pre><code class="language-yaml">permission: [ admin, editor ]
+database:
+  type: postgres
+  name: &quot;shop&quot;
+  username: shop_api
+  password: &quot;&lt;a-long-password&gt;&quot;
+http:
+  uri: units-sold
+  method: get
+  version: &quot;1.0&quot;
+  input_type: json
+logic:
+  - sql: |
+      SELECT p.name AS product, SUM(o.quantity)::int AS units
+      FROM customer_order o JOIN product p ON p.id = o.product_id
+      GROUP BY p.name ORDER BY units DESC
+</code></pre>
+<p><img src="../guides/images/make-yours-10-custom-api.png" alt="The definition, deployed"></p>
+<p><em>The password line is hidden in this picture. The definition holds a real password: keep it out of exports.</em></p>
+</li>
+<li><p>Choose the endpoint in the list, open <strong>Try</strong> and press <strong>Try it</strong>.</p>
+<p><img src="../guides/images/make-yours-11-try.png" alt="The endpoint's answer"></p>
+<p><em>Your data, through your own endpoint.</em></p>
+</li>
+</ol>
+<p>Your app calls <code>https://api.&lt;your-name&gt;/minimal/api/rest/v1/&lt;org&gt;/&lt;project&gt;/units-sold?version=1.0</code>. An editor gets <code>200</code> and a viewer gets <code>403</code>. For a script or an agent that cannot sign in, use a <a href="../dev-guides/howto-workspace-tokens.md">workspace token</a>.</p>
+<h2>Check yourself</h2>
+<ul>
+<li>The project lists your database, and <strong>Databases</strong> with <strong>Probe each database</strong> ticked answers <strong>yes</strong>.</li>
+<li>A viewer is refused on your table and an editor is not.</li>
+<li><code>svc-admin</code> shows <strong>Inactive</strong>.</li>
+</ul>
+<h2>What stays as it was</h2>
+<ul>
+<li>The downloadable Postman, Bruno, Insomnia and OpenAPI files describe the sample only.</li>
+<li>The sample database and its app are untouched. Keep them.</li>
+<li><code>docker compose down -v</code> erases your connection, templates and endpoints. Your own database is not part of the stack and is not touched.</li>
+</ul>
+
+<script type="module">
+try {
+  const m = await import('https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs');
+  m.default.initialize({ startOnLoad: false, theme: 'neutral' });
+  await m.default.run({ querySelector: 'pre.mermaid' });
+} catch { /* offline: the diagram source stays readable */ }
+</script>
+</body>
+</html>

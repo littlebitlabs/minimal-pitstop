@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to bring your own identity provider</title>
+<style>
+:root { color-scheme: light dark; }
+body { font-family: system-ui, -apple-system, sans-serif; max-width: 48rem; margin: 0 auto;
+  padding: 2rem 1rem 4rem; line-height: 1.6; color: #1c1c1e; background: #ffffff; }
+h1, h2, h3 { line-height: 1.25; } h1 { font-size: 1.7rem; } h2 { margin-top: 2.2rem; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em;
+  background: #f1f1f3; border-radius: 4px; padding: .1em .35em; }
+pre { background: #f6f6f8; border: 1px solid #e3e3e7; border-radius: 8px; padding: .9rem 1rem;
+  white-space: pre-wrap; overflow-wrap: anywhere; } pre code { background: none; padding: 0; white-space: inherit; }
+table { border-collapse: collapse; margin: 1rem 0; width: 100%; }
+th, td { border: 1px solid #d9d9de; padding: .4rem .6rem; text-align: left; vertical-align: top; }
+th { background: #f1f1f3; }
+img { max-width: 100%; height: auto; }
+em { color: #555; } a { color: #0b57d0; }
+.brand { display: flex; align-items: center; gap: .6rem; margin: 0 0 1.4rem; font-size: .9rem; font-weight: 600; }
+.brand img { width: 28px; height: 28px; }
+.crumb { font-size: .85rem; margin-bottom: 2rem; } .crumb a { text-decoration: none; color: #666; }
+pre.mermaid { background: #ffffff; text-align: center; }
+@media (prefers-color-scheme: dark) {
+  body { color: #e6e6e8; background: #121214; }
+  code { background: #232327; } pre { background: #1b1b1f; border-color: #2e2e33; }
+  th { background: #232327; } th, td { border-color: #333338; }
+  em { color: #a0a0a5; } a { color: #8ab4f8; } .crumb a { color: #909095; }
+  pre.mermaid { background: #1b1b1f; }
+}</style>
+</head>
+<body>
+<p class="brand"><img src="data:image/png;base64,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" alt="" width="28" height="28">littlebit labs</p>
+<p class="crumb"><a href="README.html">&larr; Minimal Pitstop guides</a></p>
+<h1>How to bring your own identity provider</h1>
+<p>Goal: people sign in to your Minimal with Okta, Microsoft Entra ID, another OpenID Connect provider or SAML. Nothing in Minimal changes: its identity service takes the sign-in from your provider and issues its own token.</p>
+<p><strong>What has been tried.</strong> Google sign-in has completed on a LAN install with a real account (29 October 2026, an earlier release). The Generic OIDC, Microsoft and SAML forms below are the console&#39;s own on release 0.5.3, but none has yet been completed against a real company tenant. GitHub has not been tried.</p>
+<h2>Preconditions</h2>
+<ul>
+<li>A <a href="install-lan.html">LAN</a> or <a href="install-hosted.html">Hosted</a> install, so the callback address is <code>https</code>.</li>
+<li>The admin account of your install.</li>
+<li>An application registered at your provider, with its client ID and secret (for SAML, its metadata).</li>
+</ul>
+<h2>1. Pick the provider</h2>
+<p>Open <code>https://auth.&lt;your-name&gt;/ui/console</code>, then <strong>Settings → Identity Providers</strong>, and choose a template under <strong>Add provider</strong>.</p>
+<p><img src="images/byo-idp-01-providers.png" alt="The identity providers page"></p>
+<p><em>Google, Microsoft, GitHub, GitLab, Apple, Generic OIDC, SAML and others.</em></p>
+<h2>2. Give your provider the callback address</h2>
+<p>Every template shows the address your provider must send people back to. Register the <strong>Login V2 Callback URL</strong> at your provider:</p>
+<pre><code class="language-text">https://auth.&lt;your-name&gt;/idps/callback
+</code></pre>
+<p><img src="images/byo-idp-02-callback.png" alt="The callback address on the OIDC form"></p>
+<p><em>The address shown here carries the test setup&#39;s port; with ports 80 and 443 there is none.</em></p>
+<h2>3. Enter your provider&#39;s details</h2>
+<p>For <strong>Generic OIDC</strong> (Okta and most others): a name, the issuer address, the client ID and the client secret, then <strong>Create</strong>.</p>
+<p><img src="images/byo-idp-03-oidc.png" alt="The OIDC form with placeholder values"></p>
+<p><em>Placeholder values. Type the real secret into this form only, never into a file or a chat.</em></p>
+<p>For <strong>Microsoft</strong> (Entra ID):</p>
+<p><img src="images/byo-idp-04-microsoft.png" alt="The Microsoft form"></p>
+<p>For <strong>SAML</strong>, paste the metadata or give its address:</p>
+<p><img src="images/byo-idp-05-saml.png" alt="The SAML form"></p>
+<p>After <strong>Create</strong>, make the provider available to your organisation from the list.</p>
+<h2>4. Give new people a role</h2>
+<p>A person who signs in through your provider has <strong>no role</strong> and sees no data until you grant one: <strong>Projects → pitstop-platform → Role Assignments → New</strong>.</p>
+<p><img src="images/byo-idp-06-roles.png" alt="The role assignments page"></p>
+<p><em><code>viewer</code>, <code>editor</code> and <code>admin</code> decide what a person may do (<a href="reference-roles-and-access.html">who sees what</a>). <code>schema</code> lets a person change database tables, so grant it rarely.</em></p>
+<h2>Programs, not people</h2>
+<p>A script or an agent does not need your provider. Use a <a href="howto-workspace-tokens.html">workspace token</a>, or a service account in the console with a project role.</p>
+<h2>Verify</h2>
+<ul>
+<li>The sign-in page offers your provider.</li>
+<li>Someone signs in through it and appears under <strong>Users</strong>.</li>
+<li>Before the grant they see no data; after it they see what the role allows.</li>
+</ul>
+
+<script type="module">
+try {
+  const m = await import('https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs');
+  m.default.initialize({ startOnLoad: false, theme: 'neutral' });
+  await m.default.run({ querySelector: 'pre.mermaid' });
+} catch { /* offline: the diagram source stays readable */ }
+</script>
+</body>
+</html>

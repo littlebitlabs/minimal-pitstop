@@ -26,6 +26,8 @@ The project `pitstop-platform` in the identity console defines four roles:
 
 Service accounts live under **Users → Service Accounts** in the console; humans under **Users**.
 
+**Before you add a database of your own, deactivate `svc-admin`.** An `admin` can read back the stored password of every database on the project, and this account's secret is what the Admin environment file carries. In the console: **Users → Service Accounts → svc-admin → Actions → Deactivate**. Do not delete it: a deleted demo account can be created again by a later release.
+
 Anyone who can reach the sign-in page can register an account — and a registered account has **no roles** and sees no data. "Core refused this read for your roles" is the permission system working. To grant a role: console → **Projects** → **pitstop-platform** → **Role Assignments** → **New**.
 
 ## What each role gets: access classes

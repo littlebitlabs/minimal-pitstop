@@ -3,7 +3,7 @@ description: Install and verify Minimal Core's stack ("Pitstop") from Littlebit'
 globs: ["docker-compose.yml", "pitstop.yaml", "licence/**"]
 alwaysApply: false
 ---
-<!-- generated from pitstop-setup-SKILL.md v0.5.3 by scripts/render-agent-skills.sh — do not edit by hand -->
+<!-- generated from pitstop-setup-SKILL.md v0.5.4 by scripts/render-agent-skills.sh — do not edit by hand -->
 
 # Pitstop setup — agent skill
 
@@ -15,7 +15,7 @@ You are installing a 13-container stack: Minimal Core (a governed REST API over
 Postgres), Zitadel for identity, a licence relay, an API gateway and a sample app — from ONE
 docker-compose file. The stack grades itself; your job is to prepare, start, verify and report.
 The full human guide (troubleshooting table included) is published at:
-https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/docs/0.5.3/minimal-getting-started.md
+https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/docs/0.5.4/minimal-getting-started.md
 
 ## Inputs to collect before any command (stop and ask if one is missing)
 
@@ -63,7 +63,7 @@ First show the person the three documents that apply to Minimal and ask them to 
 mkdir pitstop && cd pitstop && mkdir licence
 # 1. the file — verify before you trust it (stop on mismatch):
 curl -fsSL --proto '=https' --proto-redir '=https' -o docker-compose.yml \
-  https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/compose/0.5.3/docker-compose-v0.5.3.yml
+  https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/compose/0.5.4/docker-compose-v0.5.4.yml
 echo "bab683750e4140ba7c83f753fef04c58e1078d16c1b0c5d6fdca64caa07281bc  docker-compose.yml" | shasum -a 256 -c -   # Linux: sha256sum -c -
 # 2. the licence:
 cp ⟨licence file path⟩ licence/licence.json && chmod 644 licence/licence.json
@@ -191,6 +191,9 @@ First see whether `setup` finished: `docker compose ps -a setup` (Exited (0) = f
 - Stop-and-report beats retrying: the allowlist, DNS and the organisation mismatch are human-side
   fixes; say exactly what you saw (log line, portal state) and wait. Choosing a DNS resolver, moving
   the folder and resetting a stack are the human's decisions too.
+- Before the human adds a database of their own: have them deactivate the demo account `svc-admin`
+  first (console → Users → Service Accounts; deactivate, never delete). It can read back the
+  stored database passwords.
 
 ## Done report — the shape to hand back
 

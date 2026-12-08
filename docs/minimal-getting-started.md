@@ -231,6 +231,8 @@ work for the first admin; changing a schema needs the role `schema`, which only 
 tokens go to `<api address>/minimal-token/…` in the `LB-Access-Token` header. Give each token the least roles and a read-only key type, and revoke it when done: whoever
 holds it can use it from anywhere the gateway is reachable.
 
+**Before you add a database of your own** in Studio, deactivate the demo account `svc-admin` (console → **Users → Service Accounts → svc-admin → Actions → Deactivate**; do not delete it). It holds `admin`, and an `admin` can read back the stored database passwords.
+
 To force an authenticator app on local users, tick **"Require an authenticator app at the first sign-in"** on the installer's last step, or put this in `pitstop.yaml` **before the first start** (it is fixed at the first start; default `false`; recommended in domain mode):
 
 ```yaml

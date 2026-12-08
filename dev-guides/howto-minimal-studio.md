@@ -21,6 +21,12 @@ curl -sS http://api.localhost/app/config/config.json | grep studio
 
 Sign in as a user of this install; your roles decide what Studio shows you.
 
+To work on Core directly from your own machine instead, see [Administer over a secure tunnel](howto-admin-over-tunnel.md).
+
+## Before you add a database of your own
+
+Deactivate the demo account `svc-admin`: it can read back the stored passwords of the databases you add. In the console: **Users → Service Accounts → svc-admin → Actions → Deactivate** (do not delete it). [Make it yours](../guides/make-it-yours.md) walks through the whole path.
+
 ## Changing shape needs the `schema` role
 
 Reading database shape works for any admin. **Changing** it — the DDL screens — needs the role `schema`, which only the first human admin holds after an install. Grant it to someone else only on purpose, in the console (**Projects → pitstop-platform → Role Assignments**): the DDL door executes the SQL it is given, so the role is the boundary.

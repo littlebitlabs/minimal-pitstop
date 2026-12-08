@@ -47,6 +47,9 @@ pre.mermaid { background: #ffffff; text-align: center; }
 <pre><code class="language-text">  &quot;studio_desktop_client_id&quot;: &quot;397826718259281923&quot;,
 </code></pre>
 <p>Sign in as a user of this install; your roles decide what Studio shows you.</p>
+<p>To work on Core directly from your own machine instead, see <a href="howto-admin-over-tunnel.html">Administer over a secure tunnel</a>.</p>
+<h2>Before you add a database of your own</h2>
+<p>Deactivate the demo account <code>svc-admin</code>: it can read back the stored passwords of the databases you add. In the console: <strong>Users → Service Accounts → svc-admin → Actions → Deactivate</strong> (do not delete it). <a href="make-it-yours.html">Make it yours</a> walks through the whole path.</p>
 <h2>Changing shape needs the <code>schema</code> role</h2>
 <p>Reading database shape works for any admin. <strong>Changing</strong> it — the DDL screens — needs the role <code>schema</code>, which only the first human admin holds after an install. Grant it to someone else only on purpose, in the console (<strong>Projects → pitstop-platform → Role Assignments</strong>): the DDL door executes the SQL it is given, so the role is the boundary.</p>
 <h2>Core access tokens</h2>

@@ -53,7 +53,7 @@ mkdir pitstop && cd pitstop && mkdir licence
 
 ```bash
 curl -fsSL --proto '=https' --proto-redir '=https' -o docker-compose.yml \
-  https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/compose/0.3.6/docker-compose-v0.3.6.yml
+  https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/compose/0.5.4/docker-compose-v0.5.4.yml
 ```
 
 ```bash

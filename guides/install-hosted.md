@@ -138,4 +138,4 @@ To remove the stack and its data, run `docker compose down -v` in the folder. Th
 
 ## Next
 
-[Minimal over MCP](mcp-developer-guide.md) runs the same on a Hosted install; the only difference is the address.
+[Make it yours](make-it-yours.md) serves your own database. [Minimal over MCP](mcp-developer-guide.md) runs the same on a Hosted install; the only difference is the address.
