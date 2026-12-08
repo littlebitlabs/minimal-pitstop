@@ -90,11 +90,6 @@ if [ -n "$gv" ]; then
   for g in "$stage"/guides/*.md; do
     sed -E -i.bak 's,\]\(([^)/]+\.(png|jpg|jpeg|gif|svg))\),](images/\1),g' "$g" && rm -f "$g.bak"
   done
-  for g in "$stage"/guides/*.md; do
-    { grep -o '](\([^)#:]*\))' "$g" || true; } | sed 's/^](//; s/)$//' | sort -u | while read -r l; do
-      [ -f "$stage/guides/$l" ] || die "$(basename "$g") links to $l, which is not mirrored"
-    done
-  done
 fi
 
 # The developer guides land at dev-guides/ beside guides/: Markdown and HTML pages in the folder, images in
@@ -123,6 +118,15 @@ if [ -n "$dgv" ]; then
   for g in "$stage"/dev-guides/*.html; do
     { grep -oE '(src|href)="[^"#:]+"' "$g" || true; } | sed -E 's/^(src|href)="//; s/"$//' | sort -u | while read -r l; do
       [ -f "$stage/dev-guides/$l" ] || die "$(basename "$g") links to $l, which is not mirrored"
+    done
+  done
+fi
+
+# The guides' own links are checked last: some point into ../dev-guides/, which must be in place first.
+if [ -n "$gv" ]; then
+  for g in "$stage"/guides/*.md; do
+    { grep -o '](\([^)#:]*\))' "$g" || true; } | sed 's/^](//; s/)$//' | sort -u | while read -r l; do
+      [ -f "$stage/guides/$l" ] || die "$(basename "$g") links to $l, which is not mirrored"
     done
   done
 fi
