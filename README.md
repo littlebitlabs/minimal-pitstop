@@ -13,7 +13,7 @@ Follow a request left to right: everything enters through one front door, is che
 ## Before you start
 
 - Docker (Engine 26+, Compose 2.17+) on Linux or macOS.
-- A Minimal license, self-service. Sign in to the [license portal](https://license.littlebitlabs.com) with Google or GitHub; the free trial needs no card and ends in a hard stop, never an invoice. On the License page download the key file `minimal-license-<slug>.json` and copy the `LICENSE_SECRET` (shown once; Replace secret gives you a new one). On the Account page note your slug.
+- A Minimal license, self-service. Sign in to the [license portal](https://license.littlebitlabs.com) with Google or GitHub. The free license needs no card: 50,000 requests a month, commercial use included, on your own hardware (see the [pricing page](https://littlebitlabs.com/pricing)). On the License page download the key file `minimal-license-<slug>.json` and copy the `LICENSE_SECRET` (shown once; Replace secret gives you a new one). On the Account page note your slug.
 - The public IP address of the machine where Minimal will run, added under Relay access in the portal. Do this first: without it the stack never becomes ready. Run this on that machine (your laptop, or your server over SSH). It prints the address the internet sees, not the `192.168.x.x` one on your network:
 
   ```bash
