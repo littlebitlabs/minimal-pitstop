@@ -107,9 +107,16 @@ pre.mermaid { background: #ffffff; text-align: center; }
  {&quot;amount&quot;:9125.00,&quot;id&quot;:3,&quot;name&quot;:&quot;Deal 3 — renewal&quot;,&quot;stage_id&quot;:3}]
 </code></pre>
 <h2>Writes</h2>
-<p>A write is a request against the same address — <code>POST</code> with a JSON array of rows to insert, <code>DELETE</code> with a filter — and the table&#39;s access class decides whether your role may make it (<a href="reference-roles-and-access.html">who sees what</a>). On CRM, as the editor, an insert into the working-class <code>opportunity</code> table answers:</p>
+<p>A write is a request against the same address — <code>POST</code> with a JSON array of rows to insert, <code>DELETE</code> with a filter — and the table&#39;s access class decides whether your role may make it (<a href="reference-roles-and-access.html">who sees what</a>). On CRM, as the editor, this inserts one row into the working-class <code>opportunity</code> table (the body is a JSON array of complete rows: every column without a default is required, and <code>&quot;id&quot;: null</code> lets the database pick the id):</p>
+<pre><code class="language-bash">printf &#39;header = &quot;Authorization: Bearer %s&quot;\n&#39; &quot;$TOKEN&quot; | curl -sS -m 15 -K - \
+  -X POST -H &#39;Content-Type: application/json&#39; \
+  &quot;http://api.localhost/minimal/api/rest/auto/v1/acme/crm/pg/acme/opportunity&quot; \
+  -d &#39;[{&quot;id&quot;: null, &quot;account_id&quot;: 1, &quot;name&quot;: &quot;REST test deal&quot;, &quot;stage_id&quot;: 1, &quot;amount&quot;: 1000, &quot;currency&quot;: &quot;EUR&quot;, &quot;owner_email&quot;: &quot;t@example.com&quot;, &quot;close_on&quot;: &quot;2027-01-31&quot;, &quot;created_at&quot;: &quot;2026-12-07 12:00:00&quot;}]&#39;
+</code></pre>
+<p>It answers:</p>
 <pre><code class="language-json">{&quot;rows_affected&quot;: 1}
 </code></pre>
+<p>An install made before the sequence fix has the sample datasets&#39; id sequences (every dataset except Acme) at 1, so <code>&quot;id&quot;: null</code> is refused there with a duplicate key on <code>opportunity_pkey</code>; send an explicit unused <code>id</code> (for example 9001) instead.</p>
 <p>The same insert as the viewer is refused:</p>
 <pre><code class="language-json">{&quot;code&quot;:403,&quot;status&quot;:&quot;Forbidden&quot;,&quot;message&quot;:&quot;insufficient permissions for this operation on this table, got [viewer]&quot;}
 </code></pre>

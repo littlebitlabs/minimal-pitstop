@@ -1,6 +1,6 @@
 # Minimal Pitstop — tutorials, how-to guides and reference
 
-Minimal turns your database tables into a governed REST API with built-in identity, roles, a sample app and an MCP door for AI assistants. Pitstop runs the whole stack on one machine with Docker, from one compose file. These guides go with release 0.5.4.
+Minimal turns your database tables into a governed REST API with built-in identity, roles, a sample app and an MCP door for AI assistants. Pitstop runs the whole stack on one machine with Docker, from one compose file. These guides go with release 0.5.5.
 
 The guides come in three kinds. Pick by what you are doing:
 
@@ -20,9 +20,9 @@ The guides come in three kinds. Pick by what you are doing:
 
 The whole install-and-verify procedure also ships as an **agent skill** — one self-contained file your coding agent follows, asking you only for the licence inputs. You read nothing; the agent prepares, installs, verifies and reports.
 
-- The skill, in the format of every common agent — Claude Code, Cursor, GitHub Copilot, Windsurf, Cline, RooCode, Aider, OpenCode, Codex, JetBrains Junie, Kiro and more — is published beside each release: [the map of formats](https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/agent-skills/0.5.4/README.md), [the tarball](https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/agent-skills/0.5.4/agent-skills-v0.5.4.tar.gz), and each file on its own beside them.
-- For Claude Code: save [this file](https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/agent-skills/0.5.4/claude-code-SKILL.md) as `.claude/skills/pitstop-setup/SKILL.md` in the folder where the install will run, then ask for Minimal to be installed.
-- The canonical copy is [pitstop-setup-SKILL.md](https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/docs/0.5.4/pitstop-setup-SKILL.md); any agent can follow it as plain instructions even without a skills mechanism.
+- The skill, in the format of every common agent — Claude Code, Cursor, GitHub Copilot, Windsurf, Cline, RooCode, Aider, OpenCode, Codex, JetBrains Junie, Kiro and more — is published beside each release: [the map of formats](https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/agent-skills/0.5.5/README.md), [the tarball](https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/agent-skills/0.5.5/agent-skills-v0.5.5.tar.gz), and each file on its own beside them.
+- For Claude Code: save [this file](https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/agent-skills/0.5.5/claude-code-SKILL.md) as `.claude/skills/pitstop-setup/SKILL.md` in the folder where the install will run, then ask for Minimal to be installed.
+- The canonical copy is [pitstop-setup-SKILL.md](https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/docs/0.5.5/pitstop-setup-SKILL.md); any agent can follow it as plain instructions even without a skills mechanism.
 
 The skill installs by the file route (no browser), so it also fits servers you only reach over SSH. The tutorials remain the way to understand what the agent just did.
 
@@ -46,7 +46,7 @@ The skill installs by the file route (no browser), so it also fits servers you o
 | [Change the ports, or run a second install](howto-ports-and-a-second-install.md) | free ports 80/443, or two stacks on one Docker engine |
 | [Add Google or GitHub sign-in](howto-social-signin.md) | social sign-in on a LAN or Hosted install |
 | [Bring your own identity provider](howto-byo-idp.md) | Okta, Entra ID, other OpenID Connect or SAML sign-in |
-| [Connect Minimal Studio](howto-minimal-studio.md) | the desktop client, the `schema` role, and the two opt-in security switches |
+| [Connect Minimal Studio](howto-minimal-studio.md) | download the desktop client from [github.com/littlebitlabs/minimal-studio](https://github.com/littlebitlabs/minimal-studio), connect it, the `schema` role and the two opt-in security switches |
 | [Administer over a secure tunnel](howto-admin-over-tunnel.md) | Studio straight to Core from your own machine, through SSH |
 | [Give an agent framework a static credential](howto-workspace-tokens.md) | mint, use, audit and revoke workspace tokens (`LB-Access-Token`), release 0.4.0+ |
 

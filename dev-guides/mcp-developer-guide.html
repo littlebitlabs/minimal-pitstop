@@ -341,7 +341,7 @@ SQL
 <ul>
 <li>Deployed endpoints and apps live in the install&#39;s definition store. They are not part of the data tables, and <code>docker compose down -v</code> erases them with the rest.</li>
 <li>A token&#39;s secret is printed at mint, and <code>list_access_tokens</code> returns the caller&#39;s own token strings again — another identity never sees them. Revoke a token with <code>delete_access_token</code>, or with <code>docker compose run --rm -T mcp-token --revoke &lt;token id&gt;</code>.</li>
-<li>Switching MCP off removes the listener: with <code>mcp: false</code> in <code>pitstop.yaml</code>, or <code>PITSTOP_MCP=false</code>, nothing answers and no token works.</li>
+<li>Switching MCP off removes the listener: with <code>mcp: false</code> in <code>pitstop.yaml</code>, or <code>PITSTOP_MCP=false</code>, every token is refused (the gateway still answers, with <code>401</code>).</li>
 </ul>
 
 <script type="module">

@@ -480,4 +480,4 @@ Every call you make is recorded to your session, and `read_my_audit_trail` shows
 
 - Deployed endpoints and apps live in the install's definition store. They are not part of the data tables, and `docker compose down -v` erases them with the rest.
 - A token's secret is printed at mint, and `list_access_tokens` returns the caller's own token strings again — another identity never sees them. Revoke a token with `delete_access_token`, or with `docker compose run --rm -T mcp-token --revoke <token id>`.
-- Switching MCP off removes the listener: with `mcp: false` in `pitstop.yaml`, or `PITSTOP_MCP=false`, nothing answers and no token works.
+- Switching MCP off removes the listener: with `mcp: false` in `pitstop.yaml`, or `PITSTOP_MCP=false`, every token is refused (the gateway still answers, with `401`).

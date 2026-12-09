@@ -2,7 +2,7 @@
 
 You will add your own PostgreSQL database to a running Minimal, decide who may read and change it, and call it from your own address. Allow about thirty minutes.
 
-This was run on release 0.5.3 with Minimal Studio 0.193.1 and a LAN install. The screenshots show Studio in a browser; the desktop app has the same pages. The address at the top right of the screenshots belongs to the test setup, so yours will differ.
+This was run on release 0.5.3 with Minimal Studio 0.193.1 and a LAN install. The screenshots show Studio in a browser; the desktop app was not tried. The address at the top right of the screenshots belongs to the test setup, so yours will differ.
 
 ```mermaid
 flowchart LR

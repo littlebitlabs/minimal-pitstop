@@ -2,6 +2,28 @@
 
 Goal: the Minimal Studio desktop app working against your install, and the two opt-in security switches that go with it understood.
 
+## Get Minimal Studio
+
+Download it from the [releases of github.com/littlebitlabs/minimal-studio](https://github.com/littlebitlabs/minimal-studio/releases/latest): builds for macOS (Apple silicon and Intel), Windows and Linux, and a web build. The web build does not run in Pitstop's `/studio/` slot yet.
+
+Take the file for your computer, `SHA256SUMS.txt` and `SHA256SUMS.txt.asc`, put the three in one folder, and check them before you open anything. These are the repository's own commands:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/littlebitlabs/minimal-studio/main/littlebit-labs-releases.asc | gpg --import
+```
+
+```bash
+gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt
+```
+
+```bash
+shasum -a 256 -c --ignore-missing SHA256SUMS.txt
+```
+
+On Linux the last one is `sha256sum -c --ignore-missing SHA256SUMS.txt`. `gpg` must say **Good signature** and show the fingerprint `879C 474D DA68 F63F AFE3  4D39 8683 CD6A C10E 1012` (its warning that the key is not certified is normal), and your file must be listed as `OK`. If either check fails, do not open the file.
+
+On a Mac, unzip by double-clicking: the `unzip` command breaks the app's seal. The app has no Apple developer signature, so macOS may block its first launch; after the checks pass, allow it under **System Settings → Privacy & Security**.
+
 ## Connect with one address
 
 Studio needs only the gateway address typed:

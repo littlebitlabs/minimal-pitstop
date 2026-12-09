@@ -35,6 +35,17 @@ pre.mermaid { background: #ffffff; text-align: center; }
 <p class="crumb"><a href="README.html">&larr; Minimal Pitstop guides</a></p>
 <h1>How to connect Minimal Studio</h1>
 <p>Goal: the Minimal Studio desktop app working against your install, and the two opt-in security switches that go with it understood.</p>
+<h2>Get Minimal Studio</h2>
+<p>Download it from the <a href="https://github.com/littlebitlabs/minimal-studio/releases/latest">releases of github.com/littlebitlabs/minimal-studio</a>: builds for macOS (Apple silicon and Intel), Windows and Linux, and a web build. The web build does not run in Pitstop&#39;s <code>/studio/</code> slot yet.</p>
+<p>Take the file for your computer, <code>SHA256SUMS.txt</code> and <code>SHA256SUMS.txt.asc</code>, put the three in one folder, and check them before you open anything. These are the repository&#39;s own commands:</p>
+<pre><code class="language-bash">curl -fsSL https://raw.githubusercontent.com/littlebitlabs/minimal-studio/main/littlebit-labs-releases.asc | gpg --import
+</code></pre>
+<pre><code class="language-bash">gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt
+</code></pre>
+<pre><code class="language-bash">shasum -a 256 -c --ignore-missing SHA256SUMS.txt
+</code></pre>
+<p>On Linux the last one is <code>sha256sum -c --ignore-missing SHA256SUMS.txt</code>. <code>gpg</code> must say <strong>Good signature</strong> and show the fingerprint <code>879C 474D DA68 F63F AFE3  4D39 8683 CD6A C10E 1012</code> (its warning that the key is not certified is normal), and your file must be listed as <code>OK</code>. If either check fails, do not open the file.</p>
+<p>On a Mac, unzip by double-clicking: the <code>unzip</code> command breaks the app&#39;s seal. The app has no Apple developer signature, so macOS may block its first launch; after the checks pass, allow it under <strong>System Settings → Privacy &amp; Security</strong>.</p>
 <h2>Connect with one address</h2>
 <p>Studio needs only the gateway address typed:</p>
 <ul>

@@ -1,7 +1,7 @@
 ---
 description: Install and verify Minimal Core's stack ("Pitstop") from Littlebit's hosted docker-compose file, in localhost, lan or domain mode. Use when asked to set up Minimal / Pitstop from a compose file with a licence file and a LICENSE_SECRET, to move an install to lan or domain mode, or to verify such an install.
 ---
-<!-- generated from pitstop-setup-SKILL.md v0.5.4 by scripts/render-agent-skills.sh — do not edit by hand -->
+<!-- generated from pitstop-setup-SKILL.md v0.5.5 by scripts/render-agent-skills.sh — do not edit by hand -->
 
 # Pitstop setup — agent skill
 
@@ -9,11 +9,11 @@ description: Install and verify Minimal Core's stack ("Pitstop") from Littlebit'
      Release-bound lines: the download URL, the sha256 and the guide URL — nothing else changes per release.
      This file is self-contained on purpose: an agent holding only this file can do the whole job. -->
 
-You are installing a 13-container stack: Minimal Core (a governed REST API over
+You are installing a stack of 12 long-running containers (plus 3 one-shot ones that run at start and exit): Minimal Core (a governed REST API over
 Postgres), Zitadel for identity, a licence relay, an API gateway and a sample app — from ONE
 docker-compose file. The stack grades itself; your job is to prepare, start, verify and report.
 The full human guide (troubleshooting table included) is published at:
-https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/docs/0.5.4/minimal-getting-started.md
+https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/docs/0.5.5/minimal-getting-started.md
 
 ## Inputs to collect before any command (stop and ask if one is missing)
 
@@ -24,26 +24,28 @@ https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/docs/0.5.
    the licence's organisation.
 3. The slug — the portal Account page's organisation slug. The licence, the secret, the slug
    and the allowlist all belong to ONE organisation; mixing organisations is the classic failure.
-4. The mode — `localhost` (this machine only), `lan` (other devices, stack-signed CA) or
+4. The mode — `localhost` (this machine only: write `PITSTOP_BIND_ADDR=127.0.0.1` into `./.env` BEFORE the first
+   start, else Caddy publishes plain HTTP with open sign-up on every interface), `lan` (other devices, stack-signed CA) or
    `domain` (public server, real certificates). lan/domain also need: the name, and a real
    admin email (it becomes the certificate contact and freezes at first boot).
 
 ## Prerequisites — verify FIRST, stop and report the one that fails
 
 - You are running where Docker lives (not a chat sandbox): `docker version` shows an engine,
-  `docker compose version` ≥ 2.20. Machine: 2 vCPU / 4 GiB; linux/amd64 or linux/arm64 (arm64 Docker is fine —
+  `docker compose version` ≥ 2.29. Machine: 2 vCPU / 4 GiB; linux/amd64 or linux/arm64 (arm64 Docker is fine —
   from release 0.1.12 the images are multi-arch and run natively; the files of 0.1.11 and earlier pin linux/amd64 and run under emulation). Verified runtimes: Docker Desktop (macOS,
   Apple Silicon) and Docker Engine on Debian 13. Colima (a Lima VM) has been reported working only with
   the two fixes in the rows below; Podman, rootless Docker and a remote Docker host are untested.
 - The project folder is somewhere the Docker engine can read: under the user's home directory, or
   shared with the Docker VM (Docker Desktop: Settings → Resources → File sharing; Colima/Lima: the
-  VM's `mounts`). A folder on an external volume reaches the containers EMPTY. On macOS also keep it
+  VM's `mounts`). A folder on a volume the Docker VM does not share reaches the containers EMPTY (Docker Desktop's default sharing already includes `/Volumes`; Colima/Lima need a mount). On macOS also keep it
   out of `~/Downloads`, `~/Desktop` and `~/Documents`, which agents are often not allowed to read.
 - Containers can resolve public names from a user-defined network (some Docker VMs, Colima among
   them, cannot). Probe it; a failure means the DNS row under Failures applies:
   `docker network create pitstop-probe && docker run --rm --network pitstop-probe alpine:3.20 nslookup relay.license.littlebitlabs.com; docker network rm pitstop-probe`
 - Ports 80 and 443 are free — else write `PITSTOP_HTTP_PORT` / `PITSTOP_HTTPS_PORT` into `./.env`
-  BEFORE the first start.
+  BEFORE the first start. `PITSTOP_BIND_ADDR` (one IPv4 address) narrows where they listen and, like the ports,
+  must be the same on every compose command.
 - The machine's public IPv4 (`curl -4 -s https://checkip.amazonaws.com`) is on the relay
   allowlist: the human adds it at license.littlebitlabs.com → Relay access.
 - domain mode only: A records `auth.<name>` and `api.<name>` point at this machine, and 80/443
@@ -61,8 +63,8 @@ First show the person the three documents that apply to Minimal and ask them to 
 mkdir pitstop && cd pitstop && mkdir licence
 # 1. the file — verify before you trust it (stop on mismatch):
 curl -fsSL --proto '=https' --proto-redir '=https' -o docker-compose.yml \
-  https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/compose/0.5.4/docker-compose-v0.5.4.yml
-echo "bab683750e4140ba7c83f753fef04c58e1078d16c1b0c5d6fdca64caa07281bc  docker-compose.yml" | shasum -a 256 -c -   # Linux: sha256sum -c -
+  https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/compose/0.5.5/docker-compose-v0.5.5.yml
+echo "9caacfe2faafa6d8a517745699cb2e1a45e6a4a62c0cd78b79657ff667fbc68f  docker-compose.yml" | shasum -a 256 -c -   # Linux: sha256sum -c -
 # 2. the licence:
 cp ⟨licence file path⟩ licence/licence.json && chmod 644 licence/licence.json
 # 3. pitstop.yaml (minimal; add the domain/admin block only for lan/domain):

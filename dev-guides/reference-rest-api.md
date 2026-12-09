@@ -84,11 +84,22 @@ The same shape on the `opportunity` table:
 
 ## Writes
 
-A write is a request against the same address — `POST` with a JSON array of rows to insert, `DELETE` with a filter — and the table's access class decides whether your role may make it ([who sees what](reference-roles-and-access.md)). On CRM, as the editor, an insert into the working-class `opportunity` table answers:
+A write is a request against the same address — `POST` with a JSON array of rows to insert, `DELETE` with a filter — and the table's access class decides whether your role may make it ([who sees what](reference-roles-and-access.md)). On CRM, as the editor, this inserts one row into the working-class `opportunity` table (the body is a JSON array of complete rows: every column without a default is required, and `"id": null` lets the database pick the id):
+
+```bash
+printf 'header = "Authorization: Bearer %s"\n' "$TOKEN" | curl -sS -m 15 -K - \
+  -X POST -H 'Content-Type: application/json' \
+  "http://api.localhost/minimal/api/rest/auto/v1/acme/crm/pg/acme/opportunity" \
+  -d '[{"id": null, "account_id": 1, "name": "REST test deal", "stage_id": 1, "amount": 1000, "currency": "EUR", "owner_email": "t@example.com", "close_on": "2027-01-31", "created_at": "2026-12-07 12:00:00"}]'
+```
+
+It answers:
 
 ```json
 {"rows_affected": 1}
 ```
+
+An install made before the sequence fix has the sample datasets' id sequences (every dataset except Acme) at 1, so `"id": null` is refused there with a duplicate key on `opportunity_pkey`; send an explicit unused `id` (for example 9001) instead.
 
 The same insert as the viewer is refused:
 

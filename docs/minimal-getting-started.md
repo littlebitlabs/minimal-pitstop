@@ -15,8 +15,9 @@ Your journey: **get the three inputs → pick a mode → install → sign in →
 
 ## 1. What you need
 
-1. **Your licence file and its secret** — self-service at https://license.littlebitlabs.com (the free trial needs no
-   card and ends in a hard stop, never an invoice). On the **License** page, download the key file
+1. **Your licence file and its secret** — self-service at https://license.littlebitlabs.com (the free licence needs
+   no card: 50,000 requests a month, commercial use included, on your own hardware; see the
+   [pricing page](https://littlebitlabs.com/pricing)). On the **License** page, download the key file
    (`minimal-license-….json`) and copy the `LICENSE_SECRET` it shows exactly once (**Replace secret** exists if you
    lose it; the file itself stays valid). Your **slug** is on the Account page. A key file downloaded before the
    sealed format is refused with `the plain license file is no longer accepted` — download it again.
@@ -43,6 +44,11 @@ Your journey: **get the three inputs → pick a mode → install → sign in →
 | **localhost** | trying it in a browser on the same machine | nothing else |
 | **lan** | one machine, used from other devices on your network | a name devices resolve (easiest: `<lan-ip-with-dashes>.nip.io`); each device trusts the stack's root certificate (section 7) |
 | **domain** | a public server, real DNS name, real certificates | A records for `auth.<name>` and `api.<name>` to the server; ports 80 **and** 443 open; a real admin email |
+
+**localhost is plain HTTP, and the sign-in page lets anyone register.** The installer form therefore publishes it on this
+machine only (`127.0.0.1`). If you install by hand, the stack listens on **every** network interface unless you set
+`PITSTOP_BIND_ADDR=127.0.0.1` in `.env` before the first start (section 3); on a Linux host Docker bypasses `ufw`, so
+anyone on your network could otherwise reach it.
 
 Not supported: a load balancer/CDN/proxy in front, IPv6-only, renaming after the first start (that is a full reset),
 outbound mail, 80-only or 443-only.
@@ -119,6 +125,16 @@ If ports 80/443 are busy, or this machine ran a stack before, create `.env` **be
 ```bash
 printf 'PITSTOP_HTTP_PORT=8088\nPITSTOP_HTTPS_PORT=8443\nCOMPOSE_PROJECT_NAME=myminimal\n' > .env
 ```
+
+To keep a localhost install on this machine only, add one line to the same `.env` (the installer form does this for you in
+localhost mode):
+
+```bash
+echo 'PITSTOP_BIND_ADDR=127.0.0.1' >> .env
+```
+
+`PITSTOP_BIND_ADDR` takes one IPv4 address (a LAN address narrows lan mode to one network card); leave it unset in domain
+mode. Like the ports it must be the same on every `docker compose` command, so keep it in `.env`.
 
 (URLs then carry the port. Domain mode requires the default 80/443.) The Compose project name is `pitstop` whatever
 the folder is called, so a second install on the same Docker engine shares the first one's containers and volumes
@@ -224,6 +240,8 @@ export PITSTOP_IDP_GOOGLE_SECRET='…'
 - Tested with a real Google client in lan mode; GitHub has not been tested yet.
 
 ### Optional: Minimal Studio, and a second factor for the admin
+
+Minimal Studio comes from the [releases of github.com/littlebitlabs/minimal-studio](https://github.com/littlebitlabs/minimal-studio/releases/latest). Before you open it, check the file against `SHA256SUMS.txt` and its signature, [as the repository describes](https://github.com/littlebitlabs/minimal-studio#verify-a-download).
 
 **Minimal Studio** (the desktop app) needs only the gateway address typed: the **API address** (`https://api.<name>`, or `http://api.localhost[:port]` in Local mode).
 Its client id is published by the install at `<api address>/app/config/config.json` (key `studio_desktop_client_id`) and shown beside the address on the installer's Ready screen, so nothing is created in the identity console. The database-shape screens
