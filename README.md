@@ -119,6 +119,13 @@ The relay logs `license server returned unexpected status 403` and keeps retryin
 - Want the smaller stack (Minimal, the relay and Postgres, three containers) or to set each piece up by hand? See [minimal-setup](https://github.com/littlebitlabs/minimal-setup).
 - Problems: GitHub issues. Security problems: [SECURITY.md](SECURITY.md). Licenses and relay allowlisting: your Littlebit Labs contact.
 
+## From our blog
+
+- [Self-host Minimal from one Docker Compose file](https://littlebitlabs.github.io/agents-vs-databases/posts/minimal-pitstop-self-hosted/)
+- [Make Pitstop yours](https://littlebitlabs.github.io/agents-vs-databases/posts/pitstop-make-it-yours/)
+- [Pitstop admin over a tunnel](https://littlebitlabs.github.io/agents-vs-databases/posts/pitstop-admin-over-tunnel/)
+- [All posts: Agents vs Databases](https://littlebitlabs.github.io/agents-vs-databases/)
+
 ## License and terms
 
 There is no open-source license in this repository. Your use of Pitstop, Minimal and the license relay is governed by your Minimal license agreement with Littlebit Labs, the [Terms of Service](https://littlebitlabs.com/company/terms), the [Privacy Policy](https://littlebitlabs.com/company/privacy) and the [Consent Notice](https://littlebitlabs.com/company/consent-notice). [NOTICE.md](NOTICE.md) lists the third-party software in the images and its licenses.
