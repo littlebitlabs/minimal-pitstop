@@ -1,4 +1,4 @@
-# generated from pitstop-setup-SKILL.md v0.7.0 by scripts/render-agent-skills.sh — do not edit by hand
+# generated from pitstop-setup-SKILL.md v0.8.0 by scripts/render-agent-skills.sh — do not edit by hand
 
 pitstop-setup — Install and verify Minimal Core's stack ("Pitstop") from Littlebit's hosted docker-compose file, in localhost, lan or domain mode. Use when asked to set up Minimal / Pitstop from a compose file with a licence file and a LICENSE_SECRET, to move an install to lan or domain mode, or to verify such an install.
 
@@ -12,7 +12,7 @@ You are installing a stack of 12 long-running containers (plus 3 one-shot ones t
 Postgres), Zitadel for identity, a licence relay, an API gateway and a sample app — from ONE
 docker-compose file. The stack grades itself; your job is to prepare, start, verify and report.
 The full human guide (troubleshooting table included) is published at:
-https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/docs/0.7.0/minimal-getting-started.md
+https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/docs/0.8.0/minimal-getting-started.md
 
 ## Inputs to collect before any command (stop and ask if one is missing)
 
@@ -62,8 +62,8 @@ First show the person the three documents that apply to Minimal and ask them to 
 mkdir pitstop && cd pitstop && mkdir licence
 # 1. the file — verify before you trust it (stop on mismatch):
 curl -fsSL --proto '=https' --proto-redir '=https' -o docker-compose.yml \
-  https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/compose/0.7.0/docker-compose-v0.7.0.yml
-echo "273387788f873223be483cfd9dee71528c476f4c17960493c2582cba32fb269a  docker-compose.yml" | shasum -a 256 -c -   # Linux: sha256sum -c -
+  https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/compose/0.8.0/docker-compose-v0.8.0.yml
+echo "21209f1f4d3b28ad05bc3fe5e0d1e51136232f4fc576e38278ab4de74d3bb345  docker-compose.yml" | shasum -a 256 -c -   # Linux: sha256sum -c -
 # 2. the licence:
 cp ⟨licence file path⟩ licence/licence.json && chmod 644 licence/licence.json
 # 3. pitstop.yaml (minimal; add the domain/admin block only for lan/domain):

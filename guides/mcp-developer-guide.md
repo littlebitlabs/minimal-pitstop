@@ -467,6 +467,47 @@ An app in Minimal is a catalogue entry. Its `app_info` is free-form, base64-enco
 
 Every call you make is recorded to your session, and `read_my_audit_trail` shows the trail, as in section 2. Deleting what you deployed is part of the loop: `delete_definition`, `delete_app` and `delete_lua_module` remove their objects.
 
+## 7. The external MCP doors (OAuth, and one local)
+
+Besides the built-in listener above (token in the `LB-Access-Token` header), every install
+also runs the standalone `minimal-mcp` server in three fixed roles:
+
+| Door | Address | Sign-in | Toolset |
+|---|---|---|---|
+| Management | `https://mcp.<your auth host without the auth. prefix>/mcp` | OAuth (this install's identity service) | the full management toolset, as the signed-in user |
+| Data, read-only | `https://mcp-data.…/mcp` | OAuth | one read tool per table whose governance opens MCP read (the dataset's shipped permissions decide the starting list; none exposed = zero tools, still healthy) |
+| Local | `http://127.0.0.1:3100/mcp` on the box itself | none — admin | the management toolset |
+
+What an OAuth client needs (all verified against a live install):
+
+- Discovery is standard: `GET /.well-known/oauth-protected-resource` on either door names the
+  door itself and the install's identity service (RFC 9728), so an MCP client that speaks
+  OAuth finds the sign-in on its own. The install registers a connector client (`mcp-claude`)
+  whose callback is `https://claude.ai/api/mcp/auth_callback`; connecting from claude.ai needs
+  a Hosted install the internet can reach.
+- A token must be minted with the scopes the doors advertise — the project audience scope,
+  `urn:zitadel:iam:org:projects:roles` and `urn:zitadel:iam:user:resourceowner`. Without the
+  last one the token names no organisation and is refused: the doors accept tokens from this
+  install's own organisation only.
+- Identity comes from the token alone. The install writes it (as user metadata that the token
+  action copies into claims) for the three demo users and the first admin. A token without
+  that identity authenticates but owns nothing: every call that needs context is refused, and
+  identity arguments in a tool call cannot stand in for it. Forged identity headers without a
+  token are 401.
+- The local door exists only on the machine's own loopback (`127.0.0.1:3100`, port overridable
+  with `PITSTOP_MCP_PORT` in `./.env`). It is the box owner's door — never publish that port.
+
+The data door is the OAuth read-only path the built-in listener does not offer: expose a table
+in governance (section 4 of the how-to on access control) and it appears as a typed, GET-only
+tool on `mcp-data.…` within five minutes (the exposure list refreshes every 300 seconds; a new
+MCP session after that sees the tool).
+
+Every tool call through these three doors is recorded inside the install: who called, with
+which client and agent, which tool, per session, with the outcome and the shapes of the
+arguments — never their values. The records never leave the install; whoever runs it reads
+them with `docker compose exec -T mcp-audit mcp-audit report` (the operate guide has the
+details and the retention setting).
+
 ## Check yourself
 
 - `tools/list` answers with 116 tools.

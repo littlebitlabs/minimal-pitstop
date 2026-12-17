@@ -101,6 +101,20 @@ docker compose run --rm --no-deps -T --entrypoint sh provision -c '. /pub/endpoi
 
 The first line printed must contain `"disallowPublicOrgRegistration":true`. The lines after it are your organisations, an id and a name each (names are shown with every unusual character removed): one, `pitstop`, is expected. The restriction stops new sign-ups only. An organisation that already exists stays until you remove it, so remove any you did not create: the identity console lists organisations, and the API call is `DELETE /management/v1/orgs/me` with the header `x-zitadel-orgid` set to that organisation's id, never the id of `pitstop`, which holds your users. Then list your Core access tokens (`GET /minimal/system/api/v1/access/token/all`) and suspend any you do not recognise. If an administrator may have signed in through a link from someone else, change the passwords of the databases registered in your project.
 
+## Read the tool-call audit of the MCP doors
+
+Every tool call through the three MCP doors (the local admin door, the management door at `mcp.<your host>`, the read-only data door at `mcp-data.<your host>`) is recorded: who called, with which client and agent, which tool, per session, with the outcome and the shapes of the arguments — never their values. The records stay inside the install, on their own volume, and are kept 180 days (set `PITSTOP_MCP_AUDIT_RETENTION_DAYS` in `.env` for a different number of days). Rollups and the raw lines, from the install folder:
+
+```bash
+docker compose exec -T mcp-audit mcp-audit report
+```
+
+```bash
+docker compose exec -T mcp-audit mcp-audit tail -n 50
+```
+
+`report` takes `-since 2026-12-01` and `-door platform|data` to narrow. The receiver is reachable only by the three doors on an internal network: there is no public address and nothing to expose. If it is down, the doors keep working and drop their events until `docker compose up -d` brings it back. A client name in the records is what the client CLAIMED about itself — read it as a label, not as proof.
+
 ## Someone is locked out of sign-in
 
 From this release an install locks a user after **3 wrong passwords** (or 3 wrong one-time codes) in a row. The lock stays until it is lifted, and the sign-in page then says only "Failed to authenticate": a locked user sees the same words as for a wrong password, even with the right one. When the locked user is your only admin, nobody can sign in to lift it, so it is lifted from the install folder, with the login name:

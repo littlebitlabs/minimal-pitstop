@@ -328,6 +328,65 @@ SQL
 <p><img src="../guides/images/mcp-29-mint-token.png" alt="A token minted"></p>
 <p><em>The answer carries the new token once; it is masked in the screenshot. <code>list_access_tokens</code> and <code>delete_access_token</code> list and revoke.</em></p>
 <p>Every call you make is recorded to your session, and <code>read_my_audit_trail</code> shows the trail, as in section 2. Deleting what you deployed is part of the loop: <code>delete_definition</code>, <code>delete_app</code> and <code>delete_lua_module</code> remove their objects.</p>
+<h2>7. The external MCP doors (OAuth, and one local)</h2>
+<p>Besides the built-in listener above (token in the <code>LB-Access-Token</code> header), every install
+also runs the standalone <code>minimal-mcp</code> server in three fixed roles:</p>
+<table>
+<thead>
+<tr>
+<th>Door</th>
+<th>Address</th>
+<th>Sign-in</th>
+<th>Toolset</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Management</td>
+<td><code>https://mcp.&lt;your auth host without the auth. prefix&gt;/mcp</code></td>
+<td>OAuth (this install&#39;s identity service)</td>
+<td>the full management toolset, as the signed-in user</td>
+</tr>
+<tr>
+<td>Data, read-only</td>
+<td><code>https://mcp-data.…/mcp</code></td>
+<td>OAuth</td>
+<td>one read tool per table whose governance opens MCP read (the dataset&#39;s shipped permissions decide the starting list; none exposed = zero tools, still healthy)</td>
+</tr>
+<tr>
+<td>Local</td>
+<td><code>http://127.0.0.1:3100/mcp</code> on the box itself</td>
+<td>none — admin</td>
+<td>the management toolset</td>
+</tr>
+</tbody></table>
+<p>What an OAuth client needs (all verified against a live install):</p>
+<ul>
+<li>Discovery is standard: <code>GET /.well-known/oauth-protected-resource</code> on either door names the
+door itself and the install&#39;s identity service (RFC 9728), so an MCP client that speaks
+OAuth finds the sign-in on its own. The install registers a connector client (<code>mcp-claude</code>)
+whose callback is <code>https://claude.ai/api/mcp/auth_callback</code>; connecting from claude.ai needs
+a Hosted install the internet can reach.</li>
+<li>A token must be minted with the scopes the doors advertise — the project audience scope,
+<code>urn:zitadel:iam:org:projects:roles</code> and <code>urn:zitadel:iam:user:resourceowner</code>. Without the
+last one the token names no organisation and is refused: the doors accept tokens from this
+install&#39;s own organisation only.</li>
+<li>Identity comes from the token alone. The install writes it (as user metadata that the token
+action copies into claims) for the three demo users and the first admin. A token without
+that identity authenticates but owns nothing: every call that needs context is refused, and
+identity arguments in a tool call cannot stand in for it. Forged identity headers without a
+token are 401.</li>
+<li>The local door exists only on the machine&#39;s own loopback (<code>127.0.0.1:3100</code>, port overridable
+with <code>PITSTOP_MCP_PORT</code> in <code>./.env</code>). It is the box owner&#39;s door — never publish that port.</li>
+</ul>
+<p>The data door is the OAuth read-only path the built-in listener does not offer: expose a table
+in governance (section 4 of the how-to on access control) and it appears as a typed, GET-only
+tool on <code>mcp-data.…</code> within five minutes (the exposure list refreshes every 300 seconds; a new
+MCP session after that sees the tool).</p>
+<p>Every tool call through these three doors is recorded inside the install: who called, with
+which client and agent, which tool, per session, with the outcome and the shapes of the
+arguments — never their values. The records never leave the install; whoever runs it reads
+them with <code>docker compose exec -T mcp-audit mcp-audit report</code> (the operate guide has the
+details and the retention setting).</p>
 <h2>Check yourself</h2>
 <ul>
 <li><code>tools/list</code> answers with 116 tools.</li>
