@@ -18,7 +18,7 @@ It signs in as the demo editor and reads a staff table (HTTP 200), repeats the c
 
 ## Read the admin password again
 
-The initial password is printed once by the installer's **Reveal the initial password**; after that:
+The initial password is shown by the installer's **Reveal the initial password** (it must be changed at the first sign-in); to read it again:
 
 ```bash
 docker compose run --rm admin-password
@@ -60,6 +60,8 @@ docker compose run --rm -T restore-data < pitstop-backup.tar
 docker compose up -d --wait
 ```
 
+**Restore only an archive you made yourself and kept private.** The checksums sit inside the archive, so they prove it was not damaged, not who made it: a doctored archive can carry gateway routes (code that runs in the gateway), a settings file the stack's scripts read as shell, and database set-up scripts, all of which run on your server. Keep archives where only you can read them, and never restore one that came from anywhere else.
+
 ## Replace the licence or the secret
 
 A new key file from the portal goes over the old one, then one start with the new secret exported:
@@ -88,6 +90,53 @@ docker compose ps -a setup
 `docker compose down` (without `-v`) is also safe. Only `docker compose down -v` resets the fixed inputs — and deletes **all** data.
 
 A host reboot needs nothing: Docker brings the stack back by itself.
+
+## Check for organisations you did not create
+
+The identity service of an install made with release 0.6.0 or earlier let anyone who could reach the sign-in address create an organisation of their own. Whoever owns one can register an app in it that asks for this project's audience and roles, and one sign-in by a user of your install through that app's link then gives the app a token with that user's access. From the release after 0.6.0 on, provisioning closes public organisation sign-up and answers 404 for the old sign-in pages, and `docker compose up -d` applies it to an install that already runs (the output names any other organisation it finds). To close it on a running install without waiting, and to see which organisations exist:
+
+```bash
+docker compose run --rm --no-deps -T --entrypoint sh provision -c '. /pub/endpoints; printf "Authorization: Bearer %s\n" "$(cat /pats/provisioner.pat)" > /tmp/h; z() { curl -sS -m 15 -H @/tmp/h -H "Host: $AUTH_HOST" -H "Content-Type: application/json" "$@"; }; z -X PUT -d "{\"disallowPublicOrgRegistration\":true}" http://zitadel:8080/admin/v1/restrictions >/dev/null; z http://zitadel:8080/admin/v1/restrictions; echo; z -X POST -d "{}" http://zitadel:8080/admin/v1/orgs/_search | jq -r ".result[] | .id + \"  \" + .name" | tr -cd "A-Za-z0-9 ._\n-"'
+```
+
+The first line printed must contain `"disallowPublicOrgRegistration":true`. The lines after it are your organisations, an id and a name each (names are shown with every unusual character removed): one, `pitstop`, is expected. The restriction stops new sign-ups only. An organisation that already exists stays until you remove it, so remove any you did not create: the identity console lists organisations, and the API call is `DELETE /management/v1/orgs/me` with the header `x-zitadel-orgid` set to that organisation's id, never the id of `pitstop`, which holds your users. Then list your Core access tokens (`GET /minimal/system/api/v1/access/token/all`) and suspend any you do not recognise. If an administrator may have signed in through a link from someone else, change the passwords of the databases registered in your project.
+
+## Someone is locked out of sign-in
+
+From this release an install locks a user after **3 wrong passwords** (or 3 wrong one-time codes) in a row. The lock stays until it is lifted, and the sign-in page then says only "Failed to authenticate": a locked user sees the same words as for a wrong password, even with the right one. When the locked user is your only admin, nobody can sign in to lift it, so it is lifted from the install folder, with the login name:
+
+```bash
+docker compose run --rm --no-deps --entrypoint sh provision /unlock-user.sh admin@pitstop.auth.localhost
+```
+
+It says whether the account was locked, lifts the lock and reads the state back. It finds the user by the exact login name (the full `name@domain` shown on the sign-in page) and changes nothing else. Another person's lock is lifted the same way, or by an admin in the identity console. Installs made before this release get the lockout at their next `docker compose up -d`.
+
+## A person or a service account is closed: end their tokens too
+
+A token Core made for someone outlives the credential that made it: deactivating a user or `svc-admin` stops new sign-ins, it does not end tokens they already made. To end **every** Core token of one owner, give the owner's id (the user's id in the identity console; an AI client's is `mcp:<name>`):
+
+```bash
+docker compose run --rm -T mcp-token --revoke-owner <owner id>
+```
+
+It prints how many it deleted, never a token. Workspace tokens (`mk_...`) are the resolver's: list and revoke them with `resolver token list` and `resolver token revoke`.
+
+## A suspected leak
+
+If a backup archive, a volume copy or the install folder may have reached someone else, assume they can use what was in it. The two long-lived access tokens of the identity service (the provisioner's, which can create users, grant roles and reset the admin, and the sign-in page's) were made at the first start to expire in 2099 and work from the internet. Replace both, then restart the sign-in page:
+
+```bash
+docker compose run --rm --no-deps -v pitstop_zitadel-pat-login:/pats-login -v pitstop_zitadel-pat-provisioner:/pats-provisioner --entrypoint sh provision /rotate-pats.sh
+docker compose restart zitadel-login
+```
+
+(`pitstop_` is the Compose project name, `pitstop` whatever the folder is called; `docker volume ls` shows the two volumes if yours differs.) A new token is made for each, proved with one call, written over the file the stack reads, and only then are the older tokens deleted: a failure leaves the old ones as they were, and the old ones answer 401 afterwards. The new ones live 365 days (`... rotate-pats.sh 90` for 90): run it again before they end. Then:
+
+- change the admin password and every demo credential you used, and end tokens you made (the sections above, and Studio's token list);
+- take the machine's address off **Relay access** and replace the licence secret in the portal if the licence files were in the copy;
+- read the identity console's audit trail for what the old tokens did while they were exposed: rotation cannot undo that.
+
+Not covered by the command: the demo users' client secrets and the identity service's signing keys. A backup archive made before the rotation still holds the old tokens, now dead, and everything else the archive holds (database passwords, the encryption key): treat it as exposed.
 
 ## Uninstall
 

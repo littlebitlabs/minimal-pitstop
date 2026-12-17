@@ -109,6 +109,31 @@ The same insert as the viewer is refused:
 
 and a `DELETE` is refused even for the editor, with `got [editor]`. A refusal names the role it judged, so a surprising 403 tells you which identity you actually sent.
 
+## Who decides, and what Core is told
+
+Every REST call passes the gateway, then the resolver, then Core. The design is described in [Inside the auth stack](https://littlebitlabs.github.io/agents-vs-databases/series/inside-the-auth-stack/) (7 December 2026); this is what it means on your install.
+
+1. The gateway removes any identity header you send, and any credential written into the URL. Send credentials in headers only.
+2. The resolver judges the credential. On refusal, Core never sees the request.
+3. On success the gateway adds seven headers, and Core acts on them: `X-Org-ID`, `X-Project-ID`, `X-Space-ID`, `X-Feature-ID` (the workspace, from the resolver's own records, never from your token), `X-User-ID`, `X-User-Roles` and `X-User-Role` (the same value, kept for older tooling).
+
+A refusal carries its name in the body. These are the ones you can meet:
+
+| Status | Name | When |
+|---|---|---|
+| 401 | `no_credential` | no usable token in a header |
+| 401 | `invalid_token` | a sign-in token that did not verify: signature, issuer, audience or expiry |
+| 401 | `unknown_issuer` | a token from a provider the resolver is not configured for |
+| 403 | `no_role_in_workspace` | a genuine token with no role here |
+| 403 | `workspace_suspended` | the workspace was suspended with the resolver's command line |
+| 401 | `token_never_issued`, `token_revoked`, `token_expired` | [workspace tokens](howto-workspace-tokens.md) |
+| 429 | `rate_limited` | too many checks from one address (600 a minute unless changed), or too much workspace-token traffic |
+| 503 | `verifier_unavailable`, `token_store_unavailable` | signing keys or the resolver's database could not be read. It refuses; it never lets the call through |
+
+A `403` whose message names your role (`got [viewer]`) comes from Core instead: you signed in, but your role may not do that.
+
+AI assistants use the [MCP door](../guides/mcp-developer-guide.md), which is checked differently: the gateway strips the same headers, and Core itself checks the MCP token.
+
 ## What else to know
 
 - A burst well past the per-address rate limit at the edge is refused; back off and retry.

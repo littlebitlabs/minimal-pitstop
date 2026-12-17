@@ -60,6 +60,8 @@ A person who signs in through your provider has **no role** and sees no data unt
 
 A script or an agent does not need your provider. Use a [workspace token](howto-workspace-tokens.md), or a service account in the console with a project role.
 
+The resolver inside Pitstop can also check tokens from your provider, or from a CI job or a pod, directly ([Bring your own identity](https://littlebitlabs.github.io/agents-vs-databases/series/bring-your-own-identity/), 6 December 2026). Pitstop does not set this up and it has not been tried on a Pitstop install. Its authors mark Entra ID and GitLab CI as not yet checked with a real token.
+
 ## Verify
 
 - The sign-in page offers your provider.

@@ -69,11 +69,11 @@ pre.mermaid { background: #ffffff; text-align: center; }
 <pre><code class="language-bash">mkdir pitstop &amp;&amp; cd pitstop &amp;&amp; mkdir licence
 </code></pre>
 <pre><code class="language-bash">curl -fsSL --proto &#39;=https&#39; --proto-redir &#39;=https&#39; -o docker-compose.yml \
-  https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/compose/0.5.5/docker-compose-v0.5.5.yml
+  https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/compose/0.7.0/docker-compose-v0.7.0.yml
 </code></pre>
 <pre><code class="language-bash">docker compose up wizard
 </code></pre>
-<p>The installer prints a one-time address that looks like <code>http://localhost:8070/?token=…</code>. Open it in a browser on this machine. The address is valid for this run of the installer only.</p>
+<p>The installer prints a one-time address that looks like <code>http://127.0.0.1:8070/?token=…</code>. Open it in a browser on this machine. The address is valid for this run of the installer only.</p>
 <pre class="mermaid">flowchart LR
   A[compose file] --> B[docker compose up wizard]
   B --> C[installer page in your browser]
@@ -128,7 +128,7 @@ pre.mermaid { background: #ffffff; text-align: center; }
 <p><em>Twelve services running. The installer container stays until you press <strong>Finish — close the installer</strong> on the Ready screen.</em></p>
 <p>Services with a health check show <code>(healthy)</code>. <code>app</code> and <code>zitadel</code> have none by design.</p>
 <h2>5. Sign in</h2>
-<p>The first user is the admin: <code>admin@pitstop.auth.localhost</code>. Its initial password is shown once by <strong>Reveal the initial password</strong> on the Ready screen. To read it later, from your folder:</p>
+<p>The first user is the admin: <code>admin@pitstop.auth.localhost</code>. Its initial password is shown by <strong>Reveal the initial password</strong> on the Ready screen (it must be changed at the first sign-in). To read it again, from your folder:</p>
 <pre><code class="language-bash">docker compose run --rm -T admin-password
 </code></pre>
 <ol start="8">

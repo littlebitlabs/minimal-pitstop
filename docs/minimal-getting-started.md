@@ -169,8 +169,8 @@ The same file can start a small installer that asks the questions of this sectio
 docker compose up wizard
 ```
 
-It prints a one-time address like `http://localhost:8070/?token=…`; open it on this machine (on a server, tunnel first:
-`ssh -L 8070:localhost:8070 you@server`). The page opens on a welcome screen that says what you get and what to have ready (Docker, your licence from https://license.littlebitlabs.com, and this machine's address under Relay access), then asks **Local, Hosted or LAN** (Hosted is domain mode), then the licence file, its
+It prints a one-time address like `http://127.0.0.1:8070/?token=…`; open it on this machine (on a server, tunnel first:
+`ssh -L 8070:127.0.0.1:8070 you@server`). The page opens on a welcome screen that says what you get and what to have ready (Docker, your licence from https://license.littlebitlabs.com, and this machine's address under Relay access), then asks **Local, Hosted or LAN** (Hosted is domain mode), then the licence file, its
 secret and your slug, and which dataset to start with — and, if you want them, ports and Google/GitHub sign-in — writes `licence/licence.json`, `pitstop.yaml` and
 `.env`, starts the stack, shows the progress (including the image download) and ends on the real addresses. In LAN mode it also shows
 the root certificate's fingerprint to compare and a download; in LAN and Hosted mode it can show a QR code for a phone, and it gives you the
@@ -199,7 +199,7 @@ docker compose logs provision | tail -20
 ```
 
 shows the WELCOME block: your URLs and the console login name (like `admin@pitstop.auth.localhost` — **not** your
-email). The initial admin password, printed once, never logged:
+email). The initial admin password (it must be changed at the first sign-in, so it is only good once), kept in the install and never in a log:
 
 ```bash
 docker compose run --rm admin-password
@@ -247,7 +247,7 @@ Minimal Studio comes from the [releases of github.com/littlebitlabs/minimal-stud
 Its client id is published by the install at `<api address>/app/config/config.json` (key `studio_desktop_client_id`) and shown beside the address on the installer's Ready screen, so nothing is created in the identity console. The database-shape screens
 work for the first admin; changing a schema needs the role `schema`, which only that first admin holds (grant it to someone else in the console if they must). Core access
 tokens go to `<api address>/minimal-token/…` in the `LB-Access-Token` header. Give each token the least roles and a read-only key type, and revoke it when done: whoever
-holds it can use it from anywhere the gateway is reachable.
+holds it can use it from anywhere the gateway is reachable. The gateway refuses a stored database password to a token (any path with an `unmasked` segment answers 403): a signed-in person reads it.
 
 **Before you add a database of your own** in Studio, deactivate the demo account `svc-admin` (console → **Users → Service Accounts → svc-admin → Actions → Deactivate**; do not delete it). It holds `admin`, and an `admin` can read back the stored database passwords.
 

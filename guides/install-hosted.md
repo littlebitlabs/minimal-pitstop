@@ -36,7 +36,7 @@ xx.yy.zz.aa
 On the server, make a folder, fetch the compose file and start the installer, as in [the local tutorial](install-local.md). Then tunnel from your laptop and open the one-time address:
 
 ```bash
-ssh -L 8070:localhost:8070 you@xx.yy.zz.aa
+ssh -L 8070:127.0.0.1:8070 you@xx.yy.zz.aa
 ```
 
 The first page is **Hello.**; press **Continue**.

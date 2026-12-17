@@ -18,7 +18,7 @@ Four pictures of what `docker compose up` actually gives you, for anyone decidin
 
 ![One API call, six steps](images/pitstop-request-flow.png)
 
-*Every request walks the same six steps, and a bad one is refused at the earliest step that can see it is bad: forged identity headers die at the gateway, a bad token dies at the resolver, and a role without permission gets a clean 403 from Core. MCP calls from an AI assistant enter the same door and get the same checks.*
+*Every request walks the same six steps, and a bad one is refused at the earliest step that can see it is bad: forged identity headers die at the gateway, a bad token dies at the resolver, and a role without permission gets a clean 403 from Core. MCP calls from an AI assistant enter through the same gateway, which strips the same headers; their token is checked by Core itself, not by the resolver.*
 
 ## From nothing to running
 

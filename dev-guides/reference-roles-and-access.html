@@ -42,7 +42,7 @@ pre.mermaid { background: #ffffff; text-align: center; }
 <ul>
 <li><code>viewer</code> reads the open tables and is refused the rest.</li>
 <li><code>editor</code> reads more (the staff tables among them) and may create and change rows where the dataset allows writes.</li>
-<li><code>admin</code> reads everything, including the restricted tables.</li>
+<li><code>admin</code> reads everything, including the restricted tables, and may <strong>delete the project</strong>: Core&#39;s own rule, kept on purpose. Deleting it removes the project&#39;s definitions, its access tokens, permission templates, locks and AI sessions, so the install stops serving; the rows in the data databases are not touched, and getting the install back needs a backup of the state. Treat every admin credential accordingly: the demo <code>svc-admin</code> secret, an admin MCP token, an admin workspace token.</li>
 <li><code>schema</code> is not a data role: it is the right to change database shape through Minimal Studio, and only the first admin holds it (<a href="howto-minimal-studio.html">Connect Minimal Studio</a>).</li>
 </ul>
 <h2>Who holds what after an install</h2>

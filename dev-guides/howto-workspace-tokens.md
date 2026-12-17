@@ -16,9 +16,13 @@ docker compose run --rm --no-deps resolver token mint --slug <your org slug> --r
 
 The `mk_…` value prints **once**, alone on stdout (pipe it straight into a file with `umask 077` if a person should not see it). Choices at mint time:
 
-- `--roles viewer|editor|admin` (CSV allowed) — the token's whole authority. It acts with these roles and nothing else; what each role may read or write is [the roles reference](reference-roles-and-access.md).
+- `--roles viewer|editor|admin` (CSV allowed) — the token's whole authority. There is no default role. It acts with these roles and nothing else; what each role may read or write is [the roles reference](reference-roles-and-access.md).
 - `--expires 90d` is the default; `30d`, `12h`, or the explicit word `never` (discouraged).
 - `--minted-by <id>` — stamped as the acting user on every request the token makes; use a real user id where writes should be attributable.
+
+You can also do this in the installer, on its last screen: the workspace-token card mints a viewer, editor or admin token for 90 days, shows it once, lists tokens and revokes them.
+
+A workspace token cannot make, change or delete a Core access token, and cannot read a stored database credential: the gateway answers 403 before the request reaches Core (#452, #459), so nothing made with a workspace token outlives it. Workspace tokens are made and revoked by the operator, with the command above or the installer's card. It works on the REST API only: the MCP door has [its own tokens](../guides/mcp-developer-guide.md).
 
 ## Use it
 
@@ -30,8 +34,11 @@ Authorization: Bearer mk_…
 ```
 
 ```bash
-curl -sS -H "LB-Access-Token: $(cat mk-token.txt)" \
+# the header goes in a file only you can read, so the token is not on the command line (`ps` shows a command line to every user of the machine)
+(umask 077; printf 'LB-Access-Token: %s\n' "$(cat mk-token.txt)" > .mk-header)
+curl -sS -H @.mk-header \
   "https://api.<your name>/minimal/api/rest/auto/v1/<org>/<project>/pg/acme/<table>?ps=5&pg=0"
+rm -f .mk-header
 ```
 
 In a framework, paste the header into the HTTP tool's settings — that is the whole integration. `examples/tier2-token/` in the repository has a curl and a Python client with the token held server-side. Every downloadable API collection (Postman, Bruno, Insomnia, OpenAPI) ships with an **empty** `mk_token` variable and this mint command in its docs; nothing fills the variable for you, by design.
@@ -43,7 +50,7 @@ docker compose run --rm --no-deps resolver token list   --slug <org slug>
 docker compose run --rm --no-deps resolver token revoke --slug <org slug> --id <n>
 ```
 
-`list` shows metadata only — never a value, never a hash. A revoked token refuses on its very next call.
+`list` shows metadata only — never a value, never a hash. A revoked token refuses on its very next call, and nothing outlives it (a workspace token cannot make a Core token, so there is no longer-lived copy to chase).
 
 ## Read the refusals
 
@@ -56,6 +63,7 @@ The response body names the cause — read it before re-minting:
 | `token_revoked` | someone revoked it; that is final |
 | `no_role_in_workspace` | minted with no usable roles |
 | `rate_limited` | over the per-minute budget (per workspace, or per client address) |
+| `workspace_suspended` | the workspace was suspended with the resolver's command line |
 | `token_store_unavailable` | the `pg-resolver` database is unreachable; sign-in is unaffected |
 
 ## Service accounts instead

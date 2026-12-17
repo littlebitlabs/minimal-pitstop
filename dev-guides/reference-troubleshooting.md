@@ -12,6 +12,10 @@ docker compose logs --tail 20 <service>
 
 Check setup first — `docker compose ps -a setup` — because a failure **before** `Exited (0)` means the install never finished, and the fix is simply to correct the cause and run `docker compose up -d --wait` again ([clean retry](howto-operate.md)). Nothing needs resetting either way; only `docker compose down -v` erases data.
 
+## "Failed to authenticate" with the right password
+
+Three wrong passwords in a row lock a user (from the release that added the lockout), and a locked user sees the same "Failed to authenticate" as for a wrong password, even typing the right one. Lift the lock from the install folder: [Someone is locked out of sign-in](howto-operate.md#someone-is-locked-out-of-sign-in). A request that is refused with **429** is the other limit: too many sign-in attempts from one address in a minute; wait a minute.
+
 ## The refusals worth knowing
 
 **The relay logs `license server returned unexpected status 403`.** The licence server refused this machine. The usual cause is that its public address is missing under **Relay access** in the licence portal — and the portal's **Refused addresses** box names the exact address to add; the relay then retries by itself. But a 403 has more than one cause: if **Refused addresses stays empty**, the slug in `pitstop.yaml` names a different organisation than the portal account you are looking at. Licence, secret, slug and allowlist must all come from one portal account — a machine listed in the *wrong* organisation is refused exactly like one listed nowhere.

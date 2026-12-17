@@ -77,7 +77,7 @@ xx.yy.zz.aa
 </code></pre>
 <h2>1. Start the installer on the server</h2>
 <p>On the server, make a folder, fetch the compose file and start the installer, as in <a href="install-local.html">the local tutorial</a>. Then tunnel from your laptop and open the one-time address:</p>
-<pre><code class="language-bash">ssh -L 8070:localhost:8070 you@xx.yy.zz.aa
+<pre><code class="language-bash">ssh -L 8070:127.0.0.1:8070 you@xx.yy.zz.aa
 </code></pre>
 <p>The first page is <strong>Hello.</strong>; press <strong>Continue</strong>.</p>
 <p><img src="../guides/images/install-hosted-00-welcome.png" alt="The first page of the installer"></p>

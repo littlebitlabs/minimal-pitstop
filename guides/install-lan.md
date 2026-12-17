@@ -13,7 +13,7 @@ The screenshots were taken on a server on a private network, with its address ma
 - The installer must run on the machine that will host Minimal. From your laptop, tunnel to it:
 
 ```bash
-ssh -L 8070:localhost:8070 you@xx.yy.zz.aa
+ssh -L 8070:127.0.0.1:8070 you@xx.yy.zz.aa
 ```
 
 ## Steps

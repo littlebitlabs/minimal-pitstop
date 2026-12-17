@@ -12,7 +12,7 @@ The project `pitstop-platform` in the identity console defines four roles:
 
 - `viewer` reads the open tables and is refused the rest.
 - `editor` reads more (the staff tables among them) and may create and change rows where the dataset allows writes.
-- `admin` reads everything, including the restricted tables.
+- `admin` reads everything, including the restricted tables, and may **delete the project**: Core's own rule, kept on purpose. Deleting it removes the project's definitions, its access tokens, permission templates, locks and AI sessions, so the install stops serving; the rows in the data databases are not touched, and getting the install back needs a backup of the state. Treat every admin credential accordingly: the demo `svc-admin` secret, an admin MCP token, an admin workspace token.
 - `schema` is not a data role: it is the right to change database shape through Minimal Studio, and only the first admin holds it ([Connect Minimal Studio](howto-minimal-studio.md)).
 
 ## Who holds what after an install

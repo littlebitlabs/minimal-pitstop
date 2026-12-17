@@ -43,24 +43,29 @@ pre.mermaid { background: #ffffff; text-align: center; }
 </code></pre>
 <p>The <code>mk_…</code> value prints <strong>once</strong>, alone on stdout (pipe it straight into a file with <code>umask 077</code> if a person should not see it). Choices at mint time:</p>
 <ul>
-<li><code>--roles viewer|editor|admin</code> (CSV allowed) — the token&#39;s whole authority. It acts with these roles and nothing else; what each role may read or write is <a href="reference-roles-and-access.html">the roles reference</a>.</li>
+<li><code>--roles viewer|editor|admin</code> (CSV allowed) — the token&#39;s whole authority. There is no default role. It acts with these roles and nothing else; what each role may read or write is <a href="reference-roles-and-access.html">the roles reference</a>.</li>
 <li><code>--expires 90d</code> is the default; <code>30d</code>, <code>12h</code>, or the explicit word <code>never</code> (discouraged).</li>
 <li><code>--minted-by &lt;id&gt;</code> — stamped as the acting user on every request the token makes; use a real user id where writes should be attributable.</li>
 </ul>
+<p>You can also do this in the installer, on its last screen: the workspace-token card mints a viewer, editor or admin token for 90 days, shows it once, lists tokens and revokes them.</p>
+<p>A workspace token cannot make, change or delete a Core access token, and cannot read a stored database credential: the gateway answers 403 before the request reaches Core (#452, #459), so nothing made with a workspace token outlives it. Workspace tokens are made and revoked by the operator, with the command above or the installer&#39;s card. It works on the REST API only: the MCP door has <a href="mcp-developer-guide.html">its own tokens</a>.</p>
 <h2>Use it</h2>
 <p>One header, either spelling:</p>
 <pre><code class="language-text">LB-Access-Token: mk_…
 Authorization: Bearer mk_…
 </code></pre>
-<pre><code class="language-bash">curl -sS -H &quot;LB-Access-Token: $(cat mk-token.txt)&quot; \
+<pre><code class="language-bash"># the header goes in a file only you can read, so the token is not on the command line (`ps` shows a command line to every user of the machine)
+(umask 077; printf &#39;LB-Access-Token: %s\n&#39; &quot;$(cat mk-token.txt)&quot; &gt; .mk-header)
+curl -sS -H @.mk-header \
   &quot;https://api.&lt;your name&gt;/minimal/api/rest/auto/v1/&lt;org&gt;/&lt;project&gt;/pg/acme/&lt;table&gt;?ps=5&amp;pg=0&quot;
+rm -f .mk-header
 </code></pre>
 <p>In a framework, paste the header into the HTTP tool&#39;s settings — that is the whole integration. <code>examples/tier2-token/</code> in the repository has a curl and a Python client with the token held server-side. Every downloadable API collection (Postman, Bruno, Insomnia, OpenAPI) ships with an <strong>empty</strong> <code>mk_token</code> variable and this mint command in its docs; nothing fills the variable for you, by design.</p>
 <h2>Audit and revoke</h2>
 <pre><code class="language-bash">docker compose run --rm --no-deps resolver token list   --slug &lt;org slug&gt;
 docker compose run --rm --no-deps resolver token revoke --slug &lt;org slug&gt; --id &lt;n&gt;
 </code></pre>
-<p><code>list</code> shows metadata only — never a value, never a hash. A revoked token refuses on its very next call.</p>
+<p><code>list</code> shows metadata only — never a value, never a hash. A revoked token refuses on its very next call, and nothing outlives it (a workspace token cannot make a Core token, so there is no longer-lived copy to chase).</p>
 <h2>Read the refusals</h2>
 <p>The response body names the cause — read it before re-minting:</p>
 <table>
@@ -89,6 +94,10 @@ docker compose run --rm --no-deps resolver token revoke --slug &lt;org slug&gt; 
 <tr>
 <td><code>rate_limited</code></td>
 <td>over the per-minute budget (per workspace, or per client address)</td>
+</tr>
+<tr>
+<td><code>workspace_suspended</code></td>
+<td>the workspace was suspended with the resolver&#39;s command line</td>
 </tr>
 <tr>
 <td><code>token_store_unavailable</code></td>

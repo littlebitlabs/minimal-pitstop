@@ -53,14 +53,14 @@ mkdir pitstop && cd pitstop && mkdir licence
 
 ```bash
 curl -fsSL --proto '=https' --proto-redir '=https' -o docker-compose.yml \
-  https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/compose/0.5.5/docker-compose-v0.5.5.yml
+  https://artifacts.littlebitlabs.com/api/packages/littlebitlabs/generic/compose/0.7.0/docker-compose-v0.7.0.yml
 ```
 
 ```bash
 docker compose up wizard
 ```
 
-The installer prints a one-time address that looks like `http://localhost:8070/?token=…`. Open it in a browser on this machine. The address is valid for this run of the installer only.
+The installer prints a one-time address that looks like `http://127.0.0.1:8070/?token=…`. Open it in a browser on this machine. The address is valid for this run of the installer only.
 
 ```mermaid
 flowchart LR
@@ -143,7 +143,7 @@ Services with a health check show `(healthy)`. `app` and `zitadel` have none by 
 
 ## 5. Sign in
 
-The first user is the admin: `admin@pitstop.auth.localhost`. Its initial password is shown once by **Reveal the initial password** on the Ready screen. To read it later, from your folder:
+The first user is the admin: `admin@pitstop.auth.localhost`. Its initial password is shown by **Reveal the initial password** on the Ready screen (it must be changed at the first sign-in). To read it again, from your folder:
 
 ```bash
 docker compose run --rm -T admin-password

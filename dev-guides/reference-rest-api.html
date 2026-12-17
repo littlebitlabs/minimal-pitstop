@@ -121,6 +121,65 @@ pre.mermaid { background: #ffffff; text-align: center; }
 <pre><code class="language-json">{&quot;code&quot;:403,&quot;status&quot;:&quot;Forbidden&quot;,&quot;message&quot;:&quot;insufficient permissions for this operation on this table, got [viewer]&quot;}
 </code></pre>
 <p>and a <code>DELETE</code> is refused even for the editor, with <code>got [editor]</code>. A refusal names the role it judged, so a surprising 403 tells you which identity you actually sent.</p>
+<h2>Who decides, and what Core is told</h2>
+<p>Every REST call passes the gateway, then the resolver, then Core. The design is described in <a href="https://littlebitlabs.github.io/agents-vs-databases/series/inside-the-auth-stack/">Inside the auth stack</a> (7 December 2026); this is what it means on your install.</p>
+<ol>
+<li>The gateway removes any identity header you send, and any credential written into the URL. Send credentials in headers only.</li>
+<li>The resolver judges the credential. On refusal, Core never sees the request.</li>
+<li>On success the gateway adds seven headers, and Core acts on them: <code>X-Org-ID</code>, <code>X-Project-ID</code>, <code>X-Space-ID</code>, <code>X-Feature-ID</code> (the workspace, from the resolver&#39;s own records, never from your token), <code>X-User-ID</code>, <code>X-User-Roles</code> and <code>X-User-Role</code> (the same value, kept for older tooling).</li>
+</ol>
+<p>A refusal carries its name in the body. These are the ones you can meet:</p>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Name</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>401</td>
+<td><code>no_credential</code></td>
+<td>no usable token in a header</td>
+</tr>
+<tr>
+<td>401</td>
+<td><code>invalid_token</code></td>
+<td>a sign-in token that did not verify: signature, issuer, audience or expiry</td>
+</tr>
+<tr>
+<td>401</td>
+<td><code>unknown_issuer</code></td>
+<td>a token from a provider the resolver is not configured for</td>
+</tr>
+<tr>
+<td>403</td>
+<td><code>no_role_in_workspace</code></td>
+<td>a genuine token with no role here</td>
+</tr>
+<tr>
+<td>403</td>
+<td><code>workspace_suspended</code></td>
+<td>the workspace was suspended with the resolver&#39;s command line</td>
+</tr>
+<tr>
+<td>401</td>
+<td><code>token_never_issued</code>, <code>token_revoked</code>, <code>token_expired</code></td>
+<td><a href="howto-workspace-tokens.html">workspace tokens</a></td>
+</tr>
+<tr>
+<td>429</td>
+<td><code>rate_limited</code></td>
+<td>too many checks from one address (600 a minute unless changed), or too much workspace-token traffic</td>
+</tr>
+<tr>
+<td>503</td>
+<td><code>verifier_unavailable</code>, <code>token_store_unavailable</code></td>
+<td>signing keys or the resolver&#39;s database could not be read. It refuses; it never lets the call through</td>
+</tr>
+</tbody></table>
+<p>A <code>403</code> whose message names your role (<code>got [viewer]</code>) comes from Core instead: you signed in, but your role may not do that.</p>
+<p>AI assistants use the <a href="mcp-developer-guide.html">MCP door</a>, which is checked differently: the gateway strips the same headers, and Core itself checks the MCP token.</p>
 <h2>What else to know</h2>
 <ul>
 <li>A burst well past the per-address rate limit at the edge is refused; back off and retry.</li>

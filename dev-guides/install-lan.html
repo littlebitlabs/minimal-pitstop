@@ -43,7 +43,7 @@ pre.mermaid { background: #ffffff; text-align: center; }
 <li>A name that devices on your network resolve to the machine. The easiest is its address with dashes under <code>nip.io</code>: for <code>xx.yy.zz.aa</code> use <code>xx-yy-zz-aa.nip.io</code>. The stack then answers on <code>auth.xx-yy-zz-aa.nip.io</code> and <code>api.xx-yy-zz-aa.nip.io</code>.</li>
 <li>The installer must run on the machine that will host Minimal. From your laptop, tunnel to it:</li>
 </ul>
-<pre><code class="language-bash">ssh -L 8070:localhost:8070 you@xx.yy.zz.aa
+<pre><code class="language-bash">ssh -L 8070:127.0.0.1:8070 you@xx.yy.zz.aa
 </code></pre>
 <h2>Steps</h2>
 <ol>
